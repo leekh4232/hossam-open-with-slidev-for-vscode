@@ -88,3 +88,13 @@ git add -A && git commit -m "<type>: <요약>" && git push origin main
 - 워크플로가 버전을 올려 `chore: release vX.Y.Z [skip ci]` 커밋과 태그를 push합니다. 다음 작업 전에 `git pull`합니다.
 - 배포 후 Marketplace에 새 버전이 보이는지 확인합니다. 반영까지 몇 분 걸립니다.
 - 저장소 루트에 사용자의 작업 파일(예: `*.nb.md`)이 있을 수 있습니다. 내가 만들지 않은 파일은 커밋하지 않습니다.
+
+## 수정사항 문서 반영
+
+> 앱 수정사항에 대해서 README.md와 앱 소개 웹 페이지, 블로그의 HossamApps 페이지에 내용을 반영할 것.
+
+이 저장소에서 세 곳은 아래와 같습니다.
+
+- README.md: 저장소 맨 위의 `README.md`
+- 앱 소개 웹 페이지: https://open-with-slidev.hossam.kr/ , 원본은 이 저장소 `main` 가지의 `docs/` 폴더(GitHub Pages)
+- 블로그의 HossamApps 페이지: https://blog.hossam.kr/apps/ , 원본은 `hossam-blog` 저장소 `blog` 가지의 `_data/apps.yml`에 있는 「Open with Slidev」 카드와 카드 그림 `assets/img/apps/open-with-slidev.jpg`
