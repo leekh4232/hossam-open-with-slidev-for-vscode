@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hossam Open with Slidev for VSCode: 우클릭으로 여는 Slidev 슬라이드</title>
-<meta name="description" content="VS Code에서 마크다운 파일을 우클릭해 Slidev 슬라이드로 열고 HTML · PDF · PPTX로 내보냅니다. Claude Code, GitHub Copilot, Codex에 말로 시킬 수도 있습니다.">
+<meta name="description" content="VS Code에서 마크다운 파일을 우클릭해 Slidev 슬라이드로 열고 HTML · PDF · PPTX로 내보냅니다. 태블릿 발표와 내장 테마 32종도 들어 있습니다.">
 <meta property="og:title" content="Hossam Open with Slidev for VSCode">
-<meta property="og:description" content="VS Code에서 마크다운 파일을 우클릭해 Slidev 슬라이드로 열고 HTML · PDF · PPTX로 내보냅니다. Claude Code, GitHub Copilot, Codex에 말로 시킬 수도 있습니다.">
+<meta property="og:description" content="VS Code에서 마크다운 파일을 우클릭해 Slidev 슬라이드로 열고 HTML · PDF · PPTX로 내보냅니다. 태블릿 발표와 내장 테마 32종도 들어 있습니다.">
 <meta property="og:url" content="https://open-with-slidev.hossam.kr/">
 <meta property="og:image" content="https://open-with-slidev.hossam.kr/img/plan.webp">
 <meta property="og:type" content="website">
@@ -20,7 +20,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Hossam Open with Slidev for VSCode",
-  "description": "마크다운 파일을 Slidev 슬라이드로 열고 HTML 한 파일 · PDF · PPTX · PNG · Markdown으로 내보내는 VS Code 확장. 우클릭 메뉴, 태블릿 발표, 명령줄, MCP 서버가 들어 있다. Claude Code · GitHub Copilot · Codex에 말로 요청하면 AI가 MCP 도구로 미리보기와 내보내기를 실행한다. 여러 덱을 포트별로 동시에 미리 본다.",
+  "description": "마크다운 파일을 Slidev 슬라이드로 열고 HTML 한 파일 · PDF · PPTX · PNG · Markdown으로 내보내는 VS Code 확장. 우클릭 메뉴, 태블릿 발표, 명령줄이 들어 있다. 여러 덱을 포트별로 동시에 미리 본다. AI로 쓰려면 별도 제품 Hossam Open with Slidev for AI를 따로 설치한다.",
   "url": "https://open-with-slidev.hossam.kr/",
   "applicationCategory": "DeveloperApplication",
   "applicationSubCategory": "VS Code extension",
@@ -58,10 +58,9 @@
   <div class="wrap">
     <a class="wordmark" href="#main">Hossam Open with Slidev for VSCode</a>
     <nav aria-label="페이지 안">
-      <a href="#ai">AI로 쓰기</a>
-      <a href="#editions">제품</a>
-      <a href="#vscode">VS Code</a>
+      <a href="#vscode">사용법</a>
       <a href="#themes">테마</a>
+      <a href="#editions">AI로 쓰려면</a>
       <a href="#install">설치</a>
     </nav>
   </div>
@@ -70,75 +69,19 @@
 <main id="main">
   <section class="hero">
     <div class="wrap">
-      <h1>말하면 열리고, 고치면 바뀌는 슬라이드</h1>
+      <h1>우클릭하면 열리고, 고치면 바뀌는 슬라이드</h1>
       <div class="intro">
-        <p>VS Code에서 마크다운 파일을 Slidev 슬라이드로 열고 내보냅니다. AI에게 말로 시켜도 됩니다.</p>
+        <p>VS Code에서 마크다운 파일을 Slidev 슬라이드로 열고, 메일로 보낼 파일까지 만듭니다.</p>
         <div class="actions">
           <a class="btn" href="#install">설치하기</a>
-          <a class="more" href="#editions">내게 맞는 제품 보기</a>
+          <a class="more" href="#editions">AI로 쓰려면</a>
         </div>
       </div>
     </div>
     <div class="stage">
-      <figure><img src="img/plan.webp" width="1400" height="789" alt="dracula 테마로 만든 텀블러 구독 기획안 슬라이드"><figcaption><span>“기획안 열어 줘”</span><code>localhost:3030</code></figcaption></figure>
-      <figure><img src="img/bricks.webp" width="1400" height="789" alt="bricks 테마로 만든 월간 매출 보고 슬라이드"><figcaption><span>“매출 보고서도 열어 줘”</span><code>localhost:3031</code></figcaption></figure>
-      <figure><img src="img/team.webp" width="1400" height="789" alt="nord 테마로 만든 조별 과제 발표 슬라이드"><figcaption><span>“조별 과제도 같이”</span><code>localhost:3032</code></figcaption></figure>
-    </div>
-  </section>
-
-  <section class="ai" id="ai">
-    <div class="wrap">
-      <div class="say">
-        <h2>AI로 쓰기</h2>
-        <p>말로 요청하면 AI가 슬라이드를 쓰고, 미리보기를 띄우고, 파일로 내보냅니다.</p>
-        <ul class="asks">
-          <li>“이 내용으로 슬라이드를 만들어서 열어 줘”</li>
-          <li>“쪽마다 이미지로 뽑아서 잘린 곳을 고쳐 줘”</li>
-          <li>“lecture.md를 PDF로 내보내 줘. 비밀번호는 1234로”</li>
-        </ul>
-      </div>
-      <div class="link">
-        <h3>AI와 소통하는 방식</h3>
-        <dl>
-          <div><dt>MCP</dt><dd>AI 프로그램에 도구를 알려 주는 표준 방식입니다. AI가 열기, 목록, 중지, 내보내기, 테마 도구를 부르면 미리보기 주소나 파일 경로를 돌려줍니다.</dd></div>
-          <div><dt>명령줄</dt><dd>터미널 명령을 실행할 수 있는 AI는 VS Code 확장에 든 <code>cli.js</code>로 파일을 내보낼 수도 있습니다.</dd></div>
-          <div><dt>AI 프로그램</dt><dd>GitHub Copilot은 <a href="#install-vscode">VS Code 확장</a>을 설치하면 자동으로 연결됩니다. Claude Code와 Codex는 <a href="https://github.com/leekh4232/hossam-open-with-slidev-for-vscode#ai-에이전트">확장에서 한 번 연결</a>합니다.</dd></div>
-        </dl>
-      </div>
-      <div class="usage" id="tokens">
-        <h3>AI 사용량 비교</h3>
-        <p class="estimate"><strong>실제로 측정한 값이 아니라 Claude Code가 추정한 값입니다. 작업과 모델, 대화 길이에 따라 달라집니다.</strong></p>
-        <table>
-          <thead><tr><th scope="col">작업</th><th scope="col">AI에게 직접 시킬 때</th><th scope="col">Hossam Open with Slidev를 쓰게 할 때</th><th scope="col">예상 감소율</th></tr></thead>
-          <tbody>
-          <tr><th scope="row">열기, 내보내기, 중지</th><td data-l="AI에게 직접 시킬 때">실행 명령을 여러 번 시도하고 오류 로그를 읽으며 고침</td><td data-l="Hossam Open with Slidev를 쓰게 할 때">도구를 두세 번 부르고 결과만 확인함</td><td data-l="예상 감소율" class="num">60~80%</td></tr>
-          <tr><th scope="row">내용 작성까지 포함한 전체 작업</th><td data-l="AI에게 직접 시킬 때">내용을 쓰고 실행과 오류 해결까지 맡음</td><td data-l="Hossam Open with Slidev를 쓰게 할 때">내용은 똑같이 쓰고 실행과 내보내기만 도구에 맡김</td><td data-l="예상 감소율" class="num">10~25%</td></tr>
-          <tr><th scope="row">기본 테마로 한 번 열기만 할 때</th><td data-l="AI에게 직접 시킬 때">명령 한 번으로 열림</td><td data-l="Hossam Open with Slidev를 쓰게 할 때">도구 한 번으로 열림</td><td data-l="예상 감소율">거의 줄지 않음</td></tr>
-          </tbody>
-        </table>
-        <p class="basis">감소율은 그 작업을 하며 AI가 새로 읽고 쓰는 토큰(AI가 글을 나눠 세는 단위)을 기준으로 합니다. 요금이나 구독 한도가 같은 비율로 줄어든다는 뜻은 아닙니다.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="editions wrap" id="editions">
-    <div class="say">
-      <h2>쓰는 프로그램에 맞게 고릅니다</h2>
-      <p>VS Code를 쓰면 이 확장을, 쓰지 않으면 Hossam Open with Slidev for AI를 설치합니다.</p>
-    </div>
-    <div class="duo">
-      <article>
-        <h3>VS Code</h3>
-        <p>md 파일을 우클릭해 열고 내보냅니다. 태블릿 발표와 명령줄도 쓰고, AI 에이전트도 연결합니다.</p>
-        <p class="fit">직접 편집하며 만들 때</p>
-        <a class="more" href="#install-vscode">VS Code에 설치</a>
-      </article>
-      <article>
-        <h3>VS Code 없이</h3>
-        <p>Claude와 ChatGPT 데스크톱 앱에서 말로 시켜 열고 내보냅니다.</p>
-        <p class="fit">AI 앱에서만 만들 때</p>
-        <a class="more" href="https://github.com/leekh4232/hossam-open-with-slidev-for-ai">Hossam Open with Slidev for AI 보기</a>
-      </article>
+      <figure><img src="img/plan.webp" width="1400" height="789" alt="dracula 테마로 만든 텀블러 구독 기획안 슬라이드"><figcaption><span>기획안.md</span><code>localhost:3030</code></figcaption></figure>
+      <figure><img src="img/bricks.webp" width="1400" height="789" alt="bricks 테마로 만든 월간 매출 보고 슬라이드"><figcaption><span>매출 보고서.md</span><code>localhost:3031</code></figcaption></figure>
+      <figure><img src="img/team.webp" width="1400" height="789" alt="nord 테마로 만든 조별 과제 발표 슬라이드"><figcaption><span>조별 과제.md</span><code>localhost:3032</code></figcaption></figure>
     </div>
   </section>
 
@@ -153,7 +96,7 @@
       <tbody>
         <tr><th scope="row">월간 보고서를 메일로 보낼 때</th><td data-l="Slidev만 쓸 때">파일 38개가 든 폴더가 생기고, 웹 서버가 있어야 열림</td><td data-l="Hossam Open with Slidev">HTML 파일 1개만 첨부하면 더블클릭으로 열림</td></tr>
         <tr><th scope="row">발표 직전에 디자인을 바꿀 때</th><td data-l="Slidev만 쓸 때">새 테마를 따로 설치해야 슬라이드가 열림</td><td data-l="Hossam Open with Slidev">내장 테마 32종은 이름만 바꾸면 알아서 받음</td></tr>
-        <tr><th scope="row">조별 과제 자료를 여러 개 열 때</th><td data-l="Slidev만 쓸 때">어느 주소가 어느 자료인지 직접 찾아야 함</td><td data-l="Hossam Open with Slidev">열어 둔 자료와 주소를 목록으로 보여 줌</td></tr>
+        <tr><th scope="row">조별 과제 자료를 여러 개 열 때</th><td data-l="Slidev만 쓸 때">어느 주소가 어느 자료인지 직접 찾아야 함</td><td data-l="Hossam Open with Slidev">터미널 이름에 파일 이름과 포트가 함께 보임</td></tr>
         <tr><th scope="row">대외비 자료를 PDF로 보낼 때</th><td data-l="Slidev만 쓸 때">다른 프로그램으로 암호를 걸어야 함</td><td data-l="Hossam Open with Slidev">PDF로 저장하면서 비밀번호까지 설정함</td></tr>
       </tbody>
     </table>
@@ -162,7 +105,7 @@
   <section class="vscode" id="vscode">
     <div class="wrap">
       <div class="say">
-        <h2>VS Code에서는 우클릭이면 됩니다</h2>
+        <h2>우클릭 한 번이면 됩니다</h2>
         <p>편집기, 탭, 탐색기 어디서든 md 파일을 우클릭합니다.</p>
       </div>
       <dl>
@@ -179,7 +122,7 @@
     <div class="say"><h2>만드는 일만 남습니다</h2><p>서버 실행과 테마 설치는 Hossam Open with Slidev가 맡습니다.</p></div>
     <div class="grid">
       <article class="look">
-        <div class="say"><h3>잘린 쪽을 찾아 고칩니다</h3><p>AI 에이전트가 쪽마다 이미지로 뽑아 확인하도록 안내합니다.</p></div>
+        <div class="say"><h3>잘린 쪽을 미리 찾습니다</h3><p>쪽마다 이미지로 뽑아 훑어보고, 고친 내용은 열어 둔 화면에서 바로 확인합니다.</p></div>
         <div class="proof">
           <figure><img src="img/over.webp" width="1200" height="676" alt="준비 목록이 길어 아래쪽 표가 잘린 워크숍 슬라이드"><figcaption>고치기 전, 아래쪽 표가 잘림</figcaption></figure>
           <figure><img src="img/fixed-1.webp" width="1200" height="676" alt="할 일을 두 쪽으로 나눠 표까지 모두 보이는 워크숍 슬라이드"><figcaption>고친 뒤, 두 쪽으로 나눔</figcaption></figure>
@@ -232,19 +175,45 @@ theme: <b id="name">seriph</b>
     </dl>
   </section>
 
+  <section class="editions wrap" id="editions">
+    <div class="say">
+      <h2>AI로 쓰려면 AI 버전을 설치합니다</h2>
+      <p>말로 시켜 슬라이드를 만들려면 이 확장과 별개인 Hossam Open with Slidev for AI를 따로 설치해야 합니다. 둘을 함께 써도 됩니다.</p>
+    </div>
+    <div class="duo">
+      <article>
+        <h3>VS Code 확장</h3>
+        <p>md 파일을 우클릭해 열고 내보냅니다. 태블릿 발표와 명령줄도 씁니다.</p>
+        <p class="fit">직접 편집하며 만들 때</p>
+        <a class="more" href="#install-vscode">VS Code에 설치</a>
+      </article>
+      <article>
+        <h3>AI 버전</h3>
+        <p>AI가 슬라이드를 쓰고, 열고, 내보냅니다. Claude 데스크톱 앱, ChatGPT 데스크톱 앱, Claude Code, Codex 가운데 하나가 있어야 합니다. GitHub Copilot은 지원하지 않습니다.</p>
+        <p class="fit">말로 시켜 만들 때</p>
+        <a class="more" href="https://leekh4232.github.io/hossam-open-with-slidev-for-ai/">AI 버전 보기</a>
+      </article>
+    </div>
+  </section>
+
   <section class="guide wrap" id="start-empty">
     <div class="say">
       <h2>빈 폴더에서 AI와 시작합니다</h2>
-      <p>작업 지침을 폴더에 넣어 두면 AI 에이전트가 테마 고르기, 작성, 미리보기, 검수를 차례로 진행합니다.</p>
-      <p>파일 이름은 Claude Code면 <code>CLAUDE.md</code>, Codex나 GitHub Copilot이면 <code>AGENTS.md</code>입니다. 저장한 뒤 “파이썬 딕셔너리를 소개하는 슬라이드를 만들어 줘”처럼 요청하세요.</p>
+      <p><a href="https://leekh4232.github.io/hossam-open-with-slidev-for-ai/">AI 버전</a>을 설치하고 작업 지침을 폴더에 넣어 두면 AI가 테마 고르기, 작성, 미리보기, 검수를 차례로 진행합니다.</p>
+      <p>파일 이름은 Claude면 <code>CLAUDE.md</code>, ChatGPT나 Codex면 <code>AGENTS.md</code>입니다. 저장한 뒤 “파이썬 딕셔너리를 소개하는 슬라이드를 만들어 줘”처럼 요청하세요.</p>
     </div>
     <div class="sample">
       <div class="sample-head"><span>작업 지침 샘플</span><button type="button" class="copy" data-copy="guide">복사</button></div>
       <pre tabindex="0" aria-label="작업 지침 샘플"><code id="guide"># 슬라이드 프로젝트 작업 지침
 
-이 폴더에서는 Slidev 슬라이드를 만듭니다. 미리보기와 내보내기는 Hossam Open with Slidev의 도구(`slidev_open`, `slidev_build`)로 하고, 셸에서 `npx slidev`를 실행하지 않습니다.
+이 폴더에서는 Slidev 슬라이드를 만듭니다. 미리보기와 내보내기는 Hossam Open with Slidev for AI의 도구(`slidev_open`, `slidev_build`)로 하고, 셸에서 `npx slidev`를 실행하지 않습니다.
 
-도구가 보이지 않으면 사용자에게 알립니다. https://open-with-slidev.hossam.kr/#install 을 보고 쓰는 프로그램에 맞게 설치한 뒤 새 대화를 시작하면 됩니다.
+도구가 보이지 않으면 사용자에게 알립니다. https://leekh4232.github.io/hossam-open-with-slidev-for-ai/ 를 보고 설치한 뒤 새 대화를 시작하면 됩니다.
+
+AI 버전을 쓸 수 없고 VS Code 확장 Hossam Open with Slidev for VSCode만 있으면 아래처럼 대신합니다.
+
+- `slidev_open` 대신: 사용자에게 VS Code에서 md 파일을 우클릭해 **Hossam Open with Slidev**로 열어 달라고 합니다.
+- `slidev_build` 대신: 확장 폴더 `~/.vscode/extensions/leekh.open-with-slidev-&lt;버전&gt;/`의 `cli.js`를 실행합니다. 예: `node &lt;cli.js 경로&gt; build slides.md --format png`
 
 ## 1. 내용 확인
 
@@ -301,7 +270,7 @@ layout: cover
 
 ## 5. 미리보기와 검수
 
-1. `slidev_open`으로 미리보기를 띄우고 주소를 알려 줍니다. 이후 수정은 화면에 바로 반영됩니다. 프런트매터의 `theme`를 바꿨을 때만 `restart`로 다시 띄웁니다.
+1. `slidev_open`으로 미리보기를 띄우고 주소를 알려 줍니다. 이후 수정은 화면에 바로 반영됩니다. 프런트매터의 `theme`를 바꿨을 때만 `restart`로 다시 띄웁니다. VS Code에서 연 미리보기는 사용자에게 다시 열어 달라고 합니다.
 2. `slidev_build`를 `png` 형식으로 실행해 모든 쪽의 이미지를 봅니다. 넘치거나 잘린 쪽, 그려지지 않은 요소가 있으면 고치고 다시 확인합니다.
 3. 확인이 끝나면 이미지 폴더(`slides-png/`처럼 덱 이름 뒤에 `-png`가 붙은 폴더)를 지웁니다.
 
@@ -329,8 +298,8 @@ layout: cover
           <p>확장 탭에서 “Hossam Open with Slidev for VSCode”를 검색해도 됩니다. <a href="https://marketplace.visualstudio.com/items?itemName=leekh.open-with-slidev">Marketplace에서 보기</a></p>
         </div>
         <div class="step" id="install-ai">
-          <h3>VS Code 없이</h3>
-          <p>Claude나 ChatGPT 데스크톱 앱에서 쓰려면 <a href="https://github.com/leekh4232/hossam-open-with-slidev-for-ai">Hossam Open with Slidev for AI</a>를 설치하세요.</p>
+          <h3>AI로 쓰려면</h3>
+          <p><a href="https://leekh4232.github.io/hossam-open-with-slidev-for-ai/">Hossam Open with Slidev for AI</a>를 따로 설치하세요. 위의 공통 준비는 필요 없습니다.</p>
         </div>
       </div>
     </div>
@@ -343,7 +312,7 @@ layout: cover
     <nav aria-label="바깥 링크">
       <a href="https://github.com/leekh4232/hossam-open-with-slidev-for-vscode">GitHub</a>
       <a href="https://marketplace.visualstudio.com/items?itemName=leekh.open-with-slidev">Marketplace</a>
-      <a href="https://github.com/leekh4232/hossam-open-with-slidev-for-ai">for AI</a>
+      <a href="https://leekh4232.github.io/hossam-open-with-slidev-for-ai/">for AI</a>
       <a href="https://slidev-themes.hossam.kr/">Slidev Themes</a>
       <a href="https://sli.dev">Slidev</a>
     </nav>

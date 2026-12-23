@@ -7,7 +7,15 @@
 ## [미배포]
 
 ### 제거
-- VS Code 없이 쓰는 Claude Code 플러그인(`open-with-slidev-for-claude`)과 Codex 플러그인(`open-with-slidev-for-codex`)을 이 저장소에서 뺐습니다. 옛 플러그인은 더 업데이트되지 않으며, 새 제품 [Hossam Open with Slidev for AI](https://github.com/leekh4232/hossam-open-with-slidev-for-ai)로 옮겼습니다. 새 설치 명령을 실행하면 옛 플러그인을 끌지 물어봅니다. 확장의 기능과 AI 에이전트 연결은 그대로입니다.
+- **AI 에이전트 연결(MCP 서버)을 뺐습니다.** AI에게 말로 시켜 슬라이드를 만들려면 별도 제품 [Hossam Open with Slidev for AI](https://leekh4232.github.io/hossam-open-with-slidev-for-ai/)를 따로 설치해야 합니다. Claude 데스크톱 앱, ChatGPT 데스크톱 앱, Claude Code, Codex 가운데 하나가 있어야 하고, GitHub Copilot은 지원하지 않습니다. 이제 AI로 작업할 때 이 확장 때문에 VS Code가 뜨지 않습니다.
+- 명령 `Hossam Open with Slidev for VSCode: AI 에이전트 연결 (Claude Code · Codex)`과 처음 켤 때 뜨던 연결 알림, GitHub Copilot 자동 연결이 없어졌습니다. 우클릭 메뉴, 미리보기, 태블릿 발표, 내보내기, 명령줄(`cli.js`), 빌드 링크는 그대로입니다.
+- VS Code 없이 쓰는 Claude Code 플러그인(`open-with-slidev-for-claude`)과 Codex 플러그인(`open-with-slidev-for-codex`)을 이 저장소에서 뺐습니다. 옛 플러그인은 더 업데이트되지 않으며, 위의 AI 버전으로 옮겼습니다. 새 설치 명령을 실행하면 옛 플러그인을 끌지 물어봅니다.
+
+### 변경
+- 이 확장이 Claude Code와 Codex에 넣었던 등록 `hossam-open-with-slidev`(0.15 이하는 `open-with-slidev`)를 업데이트한 뒤 VS Code를 켤 때 스스로 지우고, 지웠으면 한 번만 알립니다. 이름이 같아도 이 확장의 것이 아니면 그대로 둡니다. 다른 AI 프로그램에 `mcp.js`를 직접 등록했다면 그 등록은 직접 지워야 합니다.
+
+### 수정
+- **불편한 점 보내기**에서 전송 중에 탭을 닫은 뒤 GitHub 로그인이 거절되면, 입력할 코드 없이 브라우저만 열리던 문제를 고쳤습니다. 이제 브라우저를 열지 않고 보내지 못했다고 알립니다. 쓴 글은 그대로 남습니다.
 
 ## [0.17.0] - 2026-12-23
 

@@ -135,6 +135,8 @@ function registerFeedback(vscode, context) {
     say('GitHub 로그인을 확인하는 중…')
     const progress = {
       onCode: device => {
+        // 보내는 중에 화면을 닫았고 GitHub 이 로그인을 거절했다. 코드를 보여 줄 곳이 없으므로 브라우저를 열지 않는다
+        if (!panel) throw new F.FeedbackError('GitHub 로그인이 풀려 보내지 못했습니다. 화면을 다시 열어 전송하면 로그인부터 이어집니다.')
         code = device
         say('브라우저에서 로그인을 마치기를 기다리는 중…')
         openUrl(device.url)
