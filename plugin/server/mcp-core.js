@@ -1,5 +1,5 @@
 // Hossam Open with Slidev 의 MCP 서버 공통부 (stdio, 의존성 없음). 통신과 도구 정의는 여기 한 곳에만 둠
-// 쓰는 곳: server/mcp.js (Claude Code · Codex 플러그인, 미리보기 서버를 직접 띄움), 저장소 루트의 mcp.js (VS Code 확장, 열린 창에 미리보기를 맡김)
+// 쓰는 곳: 저장소 루트의 mcp.js (VS Code 확장, 열린 창에 미리보기를 맡김), hossam-open-with-slidev-for-ai 저장소의 server/mcp.js (미리보기 서버를 직접 띄움)
 // host = { version, intro, browser, resolve(경로), list(), open(파일, 옵션), stop(파일), build(파일, 형식, 옵션), close() }. 결과에 error 가 있으면 실패로 알림
 const path = require('path')
 const fs = require('fs')

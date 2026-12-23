@@ -1,14 +1,20 @@
 # Hossam Open with Slidev for VSCode 작업 지침
 
-마크다운 덱을 Slidev로 띄우고 내보내는 세 제품의 저장소입니다. 빌드 도구 없이 순수 JavaScript로 동작합니다.
+마크다운 덱을 Slidev로 띄우고 내보내는 VS Code 확장 「Hossam Open with Slidev for VSCode」(`leekh.open-with-slidev`)의 저장소입니다. 빌드 도구 없이 순수 JavaScript로 동작합니다. Marketplace 배포는 `main`에 push한 커밋 메시지의 `build`로 시작합니다.
 
-| 제품 | 위치 | 배포 |
-|:--|:--|:--|
-| VS Code 확장 「Hossam Open with Slidev for VSCode」 `leekh.open-with-slidev` | 저장소 루트(`extension.js` · `cli.js` · `launch.js` · `mcp.js`) | Marketplace. 커밋 메시지의 `build`로 시작 |
-| Claude Code 플러그인 `open-with-slidev-for-claude` | `plugin/`, 목록은 `.claude-plugin/marketplace.json` | `main`에 push하면 GitHub에서 설치됨 |
-| Codex 플러그인 `open-with-slidev-for-codex` | `plugin/`, 목록은 `.agents/plugins/marketplace.json` | 위와 같음 |
+| 위치 | 내용 |
+|:--|:--|
+| `extension.js` · `launch.js` | 확장의 동작, 터미널 실행기 |
+| `cli.js` | 명령줄 빌드 |
+| `mcp.js` | AI 에이전트용 MCP 서버. 미리보기는 열린 VS Code 창에 맡김 |
+| `feedback.js` · `feedback-panel.js` | 불편한 점 보내기 |
+| `plugin/server/` | 위 파일들이 함께 쓰는 코드. MCP 통신과 도구 정의 `mcp-core.js`, 덱 찾기 `decks.js`, 이 둘이 쓰는 함수 `slidev.js`, HTML 빌더 `build-html.js`, PDF 비밀번호 `encrypt.js`, Slidev 보정 `glob-fix.js` · `vite-cache.js`, 테마 목록 `themes.json` |
 
-**공통 코드는 `plugin/server/` 한 곳에만 둡니다.** MCP 통신과 도구 정의는 `mcp-core.js`, 테마 목록은 `themes.json`입니다. 루트의 `mcp.js`는 열린 VS Code 창에, `plugin/server/mcp.js`는 직접 띄운 서버에 연결합니다. 공통 코드를 고치면 세 제품을 모두 시험합니다. 플러그인만의 지침은 `plugin/CLAUDE.md`에 있습니다.
+VS Code 없이 쓰는 Claude · Codex용 플러그인은 별도 저장소 **hossam-open-with-slidev-for-ai**(https://github.com/leekh4232/hossam-open-with-slidev-for-ai)에 있습니다.
+
+- **`plugin/server/`의 사본이 그 저장소의 `plugin/server/`에도 있습니다. 한쪽을 고치면 다른 쪽도 확인합니다.** 그쪽 `slidev.js`는 전용 폴더의 Slidev를 쓰도록 갈라져 있으므로 파일을 통째로 덮어쓰지 않습니다. 주석에 나오는 `export.js` · `preview.js`는 그 저장소의 파일입니다.
+- `plugin/server/slidev.js`의 프로젝트 · Slidev · 테마를 찾는 규칙은 `extension.js`에도 있습니다. 한쪽을 고치면 다른 쪽도 확인합니다.
+- 빌더에 넘기는 macOS의 한글 경로는 NFC로 바꾸지 않습니다. 디스크 이름이 NFD인 폴더에서 HTML 내보내기가 실패합니다. `mcp.js`만 VS Code 창의 파일 이름과 맞추려고 NFC를 씁니다.
 
 코딩 강의용 테마 `hossam`은 이 저장소에 없습니다. 별도 저장소 **slidev-themes**(`/Users/leekh/slidev-themes`, `git@github.com:leekh4232/slidev-themes.git`, 소개 페이지 https://slidev-themes.hossam.kr 는 그 저장소의 `docs/index.html`)에 있습니다. 확장은 이 테마를 내려받지 않습니다. 사용자는 저장소를 받아 프런트매터에 `theme: ./slidev-themes/hossam`처럼 경로로 적고, 확장은 경로로 적힌 테마를 그대로 Slidev에 넘깁니다. 내장 목록(`plugin/server/themes.json`)의 테마는 모두 npm에서 받습니다.
 
@@ -32,8 +38,7 @@
 | 파일 | 내용 |
 |:--|:--|
 | `README.md` | Marketplace와 GitHub에 보이는 설명. 배지, 할 수 있는 것, 사용법, 테마 목록, 설정 표, 동작 순서, 개발 |
-| `docs/index.html` | 세 제품을 함께 안내하는 소개 페이지 https://open-with-slidev.hossam.kr (`docs/CNAME`). 한 페이지, 사이드바 없음 |
-| `plugin/README.md` · `plugin/CHANGELOG.md` | 두 플러그인의 설명과 변경 기록 |
+| `docs/index.html` | 확장 소개 페이지 https://open-with-slidev.hossam.kr (`docs/CNAME`). 한 페이지, 사이드바 없음 |
 | `docs/llms.txt` · `docs/robots.txt` · `docs/sitemap.xml` | AI · 크롤러용. `llms.txt`는 사이트 요약(마크다운)과 문서 링크. 각 html `<head>`에는 JSON-LD 구조화 데이터와 `llms.txt` 링크가 있습니다 |
 | `docs/style.css` · `base.css` · `tokens.css` | 소개 페이지 스타일. 색과 크기는 `tokens.css` |
 | `package.json` | 확장 설명(`description`, Marketplace 목록에 보임) · 설정 설명 · 드롭다운 설명(`enumDescriptions`) · 명령 이름 |
@@ -41,7 +46,7 @@
 
 - **제거된 기능은 "제거됨"이라고 쓰지 않고 아예 언급하지 않습니다.** 문서에서 그 기능에 대한 문장, 표 행, 그림 설명을 지웁니다. 제거 기록은 CHANGELOG에만 남깁니다.
 - 기능 · 명령 · 메뉴 · 요구 버전이 바뀌면 `docs/llms.txt`의 요약과 html `<head>`의 JSON-LD(`description` · `softwareRequirements`)도 맞춥니다. 페이지를 더하거나 빼면 `docs/sitemap.xml`도 고칩니다.
-- 소개 페이지(`index.html`)는 **세 제품이 무슨 일을 하는지만** 짧게 씁니다. 설정 이름 · 기본값 · 내부 동작은 README에 둡니다. 비교 수치는 직접 실행해 확인한 값만 쓰고, 토큰 절약률에는 측정값이 아니라 Claude Code의 추정치라는 안내를 같은 구간에 둡니다.
+- 소개 페이지(`index.html`)는 **확장이 무슨 일을 하는지만** 짧게 씁니다. 설정 이름 · 기본값 · 내부 동작은 README에 둡니다. 비교 수치는 직접 실행해 확인한 값만 쓰고, 토큰 절약률에는 측정값이 아니라 Claude Code의 추정치라는 안내를 같은 구간에 둡니다. 공식 제품이 아니라는 안내도 빼지 않습니다.
 - **테마 매뉴얼 · 화면 캡처 · 예제 덱은 이 저장소에 두지 않습니다.** slidev-themes 저장소의 `docs/`(https://slidev-themes.hossam.kr)에 있습니다. 소개 페이지의 슬라이드 그림(`docs/img/`)은 이 저장소의 도구로 뽑은 실제 결과만 씁니다.
 - 새 기능은 한 곳에만 적지 않습니다. `README.md`는 맨 위 소개 문단 · 할 수 있는 것 · 사용법 · 동작 순서 · 개발 절을, `docs/llms.txt`는 맨 위 요약(한글 · 영문)과 목록을, `docs/index.html`은 `<meta name="description">` · `og:description` · JSON-LD · 제품 소개와 설치를, `package.json`은 `description`을 모두 확인합니다.
 - AI 작업 지침 샘플은 `README.md` 「빈 폴더에서 시작하기」와 `docs/index.html`의 `#guide` 두 곳에 같은 글로 있습니다. 한쪽을 고치면 다른 쪽도 똑같이 고칩니다.
@@ -64,8 +69,7 @@ code --install-extension open-with-slidev-local.vsix --force
   - 테마를 처음 받는 상황(캐시가 빈 상태)에서도 된다. 캐시는 `~/Library/Application Support/Code/User/globalStorage/leekh.open-with-slidev/themes`입니다.
   - 프런트매터에 npm 테마(예: `theme: seriph`)를 적은 덱도 열린다 (테마 처리를 건드렸다면 필수).
 - 명령줄: `node cli.js build <md>`가 VS Code에서 만든 것과 같은 `.html` · `.pdf`를 내는지 확인합니다 (`cli.js` · `plugin/server/build-html.js` · `encrypt.js`나 `extension.js`의 빌드 · 테마 함수를 건드렸다면 필수). `cli.js`는 `extension.js`의 순수 함수(`themePlan` · `EXPORTS` · `exportCommand` 등)를 불러 쓰므로, 빌드 규칙은 그 함수에서 고칩니다. HTML 크기는 VS Code 안에서 빌드한 것보다 30KB쯤 큽니다. 환경 변수 `VSCODE_*`가 있으면 Slidev 빌드에 아이콘 일부가 빠지기 때문이며, 슬라이드 내용은 같습니다.
-- AI 에이전트 도구: `mcp.js` · `plugin/server/mcp-core.js` · `extension.js`의 「AI 에이전트」 절 · `vite-cache.js` · 포트 선택을 건드렸다면, 덱 3개를 `slidev_open`으로 **동시에** 열어 포트가 모두 다르고 브라우저에서 모두 그려지는지 확인합니다. MCP 서버는 `node <globalStorage>/leekh.open-with-slidev/mcp.js`에 JSON-RPC를 한 줄씩 넣어 시험합니다. 도구 설명과 안내(`mcp-core.js`의 `STEPS`, 연결부의 `intro`)는 에이전트가 이 확장을 먼저 쓰게 하는 글이므로, 도구가 바뀌면 함께 고칩니다.
-- 플러그인: `plugin/CLAUDE.md`의 검사를 실행합니다 (공통 코드나 `plugin/`을 건드렸다면 필수).
+- AI 에이전트 도구: `mcp.js` · `plugin/server/mcp-core.js` · `decks.js` · `slidev.js` · `extension.js`의 「AI 에이전트」 절 · `vite-cache.js` · 포트 선택을 건드렸다면, 덱 3개를 `slidev_open`으로 **동시에** 열어 포트가 모두 다르고 브라우저에서 모두 그려지는지 확인합니다. MCP 서버는 `node <globalStorage>/leekh.open-with-slidev/mcp.js`에 JSON-RPC를 한 줄씩 넣어 시험합니다. 도구 설명과 안내(`mcp-core.js`의 `STEPS`, 연결부의 `intro`)는 에이전트가 이 확장을 먼저 쓰게 하는 글이므로, 도구가 바뀌면 함께 고칩니다.
 - `extension.js`의 순수 함수는 `vscode` 없이 Node로 바로 시험할 수 있습니다. 예: `node -e "const e=require('./extension.js'); e.ensureRepoTheme('/tmp/c', e.CATALOG[0], {}).then(console.log)"`
 - 직접 클릭할 수 없을 때는 `@vscode/test-electron`으로 별도 VS Code를 내려받아, VSIX를 푼 `extension/` 폴더를 `extensionDevelopmentPath`로 띄우고 `openWithSlidev.open` 명령을 파일 URI로 실행합니다. 서버 포트(3030부터)에 HTTP 200이 오는지 확인합니다. 외부 브라우저가 열리지 않게 `openWithSlidev.previewIn`을 `vscode`로 둡니다. 이때 함정이 세 가지 있습니다.
   - VS Code 터미널에서 실행하면 `ELECTRON_RUN_AS_NODE`가 설정돼 있어 Node로 뜹니다. `env -u ELECTRON_RUN_AS_NODE`로 실행합니다.

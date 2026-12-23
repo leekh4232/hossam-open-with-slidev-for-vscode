@@ -10,13 +10,9 @@
 
 🌐 **소개 페이지 · [open-with-slidev.hossam.kr](https://open-with-slidev.hossam.kr/)**
 
-| 쓰는 프로그램 | 설치할 것 | 안내 |
-|:--|:--|:--|
-| VS Code | 확장 `leekh.open-with-slidev` | 이 문서 |
-| Claude Code | 플러그인 `open-with-slidev-for-claude` | [플러그인 안내](https://github.com/leekh4232/hossam-open-with-slidev-for-vscode/blob/main/plugin/README.md) |
-| Codex | 플러그인 `open-with-slidev-for-codex` | [플러그인 안내](https://github.com/leekh4232/hossam-open-with-slidev-for-vscode/blob/main/plugin/README.md) |
+VS Code 없이 Claude · ChatGPT 데스크톱 앱에서 쓰려면 [Hossam Open with Slidev for AI](https://github.com/leekh4232/hossam-open-with-slidev-for-ai)를 설치하세요.
 
-아래는 VS Code 확장 설명입니다. 두 플러그인은 VS Code 없이 동작합니다. 확장의 AI 에이전트 연결과 플러그인을 함께 켜면 같은 도구가 두 벌 보이므로 한쪽만 쓰세요.
+이 저장소에서 받던 Claude Code · Codex 플러그인(`open-with-slidev-for-claude` · `open-with-slidev-for-codex`)은 더 업데이트되지 않습니다. 새 설치 명령을 실행하면 옛 플러그인을 끌지 물어봅니다.
 
 마크다운 파일을 우클릭하고 **Hossam Open with Slidev** 를 누르면 그 파일이 [Slidev](https://sli.dev) 슬라이드로 열립니다. 터미널을 열고, 프로젝트 폴더로 이동하고, 명령을 입력하는 과정이 메뉴 하나로 줄어듭니다. **Present to Tablets** 를 누르면 청중과 발표자가 같은 Wi-Fi의 태블릿으로 접속하고, 발표자가 쪽을 넘기면 청중 화면도 함께 넘어갑니다. **Build with Slidev** 하위 메뉴에서는 슬라이드를 HTML 파일 하나, PDF, PPTX, PNG, Markdown으로 내보냅니다. 같은 빌드를 VS Code 없이 터미널에서 실행하는 명령줄(`cli.js`)도 들어 있습니다. Claude Code · GitHub Copilot · Codex 같은 **AI 에이전트**는 이 기능들을 도구로 불러 슬라이드를 만들고 미리보기까지 띄웁니다.
 
@@ -36,7 +32,7 @@ Claude Code, GitHub Copilot, Codex에 말로 요청하면 AI가 슬라이드를 
 | AI 프로그램 | 연결 |
 |:--|:--|
 | GitHub Copilot | VS Code 확장을 설치하면 자동으로 연결됨 (VS Code 1.101 이상) |
-| Claude Code · Codex | VS Code 확장에서 한 번 연결하거나, VS Code 없이 [플러그인](https://github.com/leekh4232/hossam-open-with-slidev-for-vscode/blob/main/plugin/README.md)을 설치함 |
+| Claude Code · Codex | VS Code 확장에서 한 번 연결함. VS Code 없이 쓰려면 [Hossam Open with Slidev for AI](https://github.com/leekh4232/hossam-open-with-slidev-for-ai)를 설치함 |
 
 자세한 방법은 [AI 에이전트](#ai-에이전트)와 [명령줄로 빌드](#명령줄로-빌드)에 있습니다.
 
@@ -48,7 +44,6 @@ Claude Code, GitHub Copilot, Codex에 말로 요청하면 AI가 슬라이드를 
 |:--|:--|:--|:--|
 | 열기 · 내보내기 · 중지 | 실행 명령을 여러 번 시도하고 오류 로그를 읽으며 고침 | 도구를 두세 번 부르고 결과만 확인함 | 60~80% |
 | 내용 작성까지 포함한 전체 작업 | 내용을 쓰고 실행과 오류 해결까지 맡음 | 내용은 똑같이 쓰고 실행과 내보내기만 도구에 맡김 | 10~25% |
-| Claude Code 패널 버튼으로 직접 조작 | 열기 · 중지 · 내보내기를 AI에게 부탁함 | 사용자가 버튼을 누르고 AI는 쓰지 않음 | 100% |
 | 기본 테마로 한 번 열기만 할 때 | 명령 한 번으로 열림 | 도구 한 번으로 열림 | 거의 줄지 않음 |
 
 감소율은 그 작업을 하며 AI가 새로 읽고 쓰는 토큰(AI가 글을 나눠 세는 단위)을 기준으로 합니다. 요금이나 구독 한도가 같은 비율로 줄어든다는 뜻은 아닙니다.
@@ -420,9 +415,9 @@ code --install-extension open-with-slidev-<버전>.vsix
 
 ## 개발
 
-빌드 도구 없이 순수 JavaScript로 되어 있습니다. 파일은 `package.json`(메뉴·설정 정의), `extension.js`(동작), `cli.js`(명령줄 빌드, `extension.js`의 함수를 불러 씁니다), `feedback.js`(불편한 점 보내기의 로그인과 이슈 등록)와 `feedback-panel.js`(그 화면), `mcp.js`(AI 에이전트용 MCP 서버의 VS Code 연결부, 미리보기는 VS Code 창의 확장에 맡기고 빌드는 `cli.js`로 합니다), `plugin/`(Claude Code · Codex 플러그인), `docs/`(소개 페이지, GitHub Pages로 게시)입니다. `hossam` 테마는 별도 저장소 [slidev-themes](https://github.com/leekh4232/slidev-themes)에 있습니다.
+빌드 도구 없이 순수 JavaScript로 되어 있습니다. 파일은 `package.json`(메뉴·설정 정의), `extension.js`(동작), `cli.js`(명령줄 빌드, `extension.js`의 함수를 불러 씁니다), `feedback.js`(불편한 점 보내기의 로그인과 이슈 등록)와 `feedback-panel.js`(그 화면), `mcp.js`(AI 에이전트용 MCP 서버의 VS Code 연결부, 미리보기는 VS Code 창의 확장에 맡기고 빌드는 `cli.js`로 합니다), `plugin/server/`(확장 · 명령줄 · MCP 서버가 함께 쓰는 코드), `docs/`(소개 페이지, GitHub Pages로 게시)입니다. `hossam` 테마는 별도 저장소 [slidev-themes](https://github.com/leekh4232/slidev-themes)에 있습니다.
 
-확장과 두 플러그인은 `plugin/server/`의 코드를 함께 씁니다. `mcp-core.js`(MCP 통신과 도구 정의), `build-html.js`(HTML 한 파일 빌더, 다른 형식은 `slidev export`를 그대로 씁니다), `encrypt.js`(PDF 비밀번호), `vite-cache.js`(동시에 띄운 덱의 Vite 캐시를 나누는 보정), `glob-fix.js`(경로에 대괄호가 있을 때 Slidev가 컴포넌트를 찾게 하는 보정), `themes.json`(내장 테마 목록)입니다.
+`plugin/server/`에 든 파일은 `mcp-core.js`(MCP 통신과 도구 정의), `build-html.js`(HTML 한 파일 빌더, 다른 형식은 `slidev export`를 그대로 씁니다), `encrypt.js`(PDF 비밀번호), `decks.js`(폴더에서 덱 찾기), `slidev.js`(`mcp-core.js`와 `decks.js`가 불러 쓰는 함수), `vite-cache.js`(동시에 띄운 덱의 Vite 캐시를 나누는 보정), `glob-fix.js`(경로에 대괄호가 있을 때 Slidev가 컴포넌트를 찾게 하는 보정), `themes.json`(내장 테마 목록)입니다. 같은 코드의 사본이 [Hossam Open with Slidev for AI](https://github.com/leekh4232/hossam-open-with-slidev-for-ai) 저장소에도 있습니다.
 
 ```bash
 npm install                                   # 패키징 도구(@vscode/vsce) 설치

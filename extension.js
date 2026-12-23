@@ -19,7 +19,7 @@ const { exec, spawn } = require('child_process')
 const { registerFeedback } = require('./feedback-panel.js')
 
 // 내장 테마 카탈로그 (plugin/server/themes.json): 공식 갤러리 + 추천. 이름만으로 쓸 수 있고, 처음 쓸 때 캐시 폴더에 npm 으로 내려받는다.
-const SHARED = path.join(__dirname, 'plugin', 'server')   // Claude Code · Codex 플러그인과 함께 쓰는 코드
+const SHARED = path.join(__dirname, 'plugin', 'server')   // 별도 저장소 hossam-open-with-slidev-for-ai 에도 사본이 있는 코드
 const CATALOG = require('./plugin/server/themes.json')
 const BY_ID = new Map(CATALOG.map(t => [t.id, t]))
 const BY_PKG = new Map(CATALOG.map(t => [t.pkg, t]))
