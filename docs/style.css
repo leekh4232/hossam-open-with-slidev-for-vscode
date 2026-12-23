@@ -156,6 +156,7 @@ tbody tr:last-child td:last-child { border-radius: 0 0 var(--radius-card) var(--
 }
 @media (max-width: 44rem) {
   .top nav a:not(:last-child) { display: none; }
+  .top .wordmark { white-space: normal; line-height: 1.2; }
   .stage { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
   .stage figure:nth-child(n) { margin-block-start: 0; }
   .stage figure:nth-child(n) img { border-radius: var(--radius-inner); }

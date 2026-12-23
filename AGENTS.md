@@ -1,4 +1,4 @@
-# Hossam Open with Slidev 작업 지침
+# Hossam Open with Slidev for VSCode 작업 지침
 
 ## 수정사항 문서 반영
 

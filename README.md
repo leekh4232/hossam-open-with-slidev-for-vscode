@@ -1,4 +1,4 @@
-# Hossam Open with Slidev
+# Hossam Open with Slidev for VSCode
 
 [![Marketplace](https://vsmarketplacebadges.dev/version-short/leekh.open-with-slidev.svg?label=Marketplace&color=0066b8)](https://marketplace.visualstudio.com/items?itemName=leekh.open-with-slidev)
 [![Installs](https://vsmarketplacebadges.dev/installs-short/leekh.open-with-slidev.svg?color=0066b8)](https://marketplace.visualstudio.com/items?itemName=leekh.open-with-slidev)
@@ -22,7 +22,7 @@
 
 ## AI로 쓰기
 
-Claude Code, GitHub Copilot, Codex에 말로 요청하면 AI가 슬라이드를 쓰고, 미리보기를 띄우고, 파일로 내보냅니다. 실행 명령을 찾고 오류를 읽는 일을 Hossam Open with Slidev가 대신해 AI 사용량도 줄어듭니다.
+Claude Code, GitHub Copilot, Codex에 말로 요청하면 AI가 슬라이드를 쓰고, 미리보기를 띄우고, 파일로 내보냅니다. 실행 명령을 찾고 오류를 읽는 일을 Hossam Open with Slidev for VSCode가 대신해 AI 사용량도 줄어듭니다.
 
 - "이 내용으로 슬라이드를 만들어서 열어 줘"
 - "쪽마다 이미지로 뽑아서 잘린 곳을 고쳐 줘"
@@ -30,7 +30,7 @@ Claude Code, GitHub Copilot, Codex에 말로 요청하면 AI가 슬라이드를 
 
 ### AI와 소통하는 방식
 
-- **MCP**: AI 프로그램에 도구를 알려 주는 표준 방식입니다. AI가 도구 다섯 개(열기, 목록, 중지, 내보내기, 테마) 가운데 필요한 것을 부르면, Hossam Open with Slidev가 Slidev를 실행하고 미리보기 주소나 파일 경로를 돌려줍니다.
+- **MCP**: AI 프로그램에 도구를 알려 주는 표준 방식입니다. AI가 도구 다섯 개(열기, 목록, 중지, 내보내기, 테마) 가운데 필요한 것을 부르면, Hossam Open with Slidev for VSCode가 Slidev를 실행하고 미리보기 주소나 파일 경로를 돌려줍니다.
 - **명령줄**: 터미널 명령을 실행할 수 있는 AI는 확장에 든 `cli.js`로 파일을 내보낼 수도 있습니다. 미리보기는 MCP로만 띄웁니다.
 
 | AI 프로그램 | 연결 |
@@ -106,7 +106,7 @@ Slidev는 이렇게 찾습니다.
 
 청중과 발표자가 각자 태블릿으로 슬라이드를 보고, 발표자가 넘기는 대로 청중 화면이 따라가게 합니다.
 
-1. md 파일을 우클릭 → **Present to Tablets**. 명령 팔레트의 `Hossam Open with Slidev: Present to Tablets`도 같습니다.
+1. md 파일을 우클릭 → **Present to Tablets**. 명령 팔레트의 `Hossam Open with Slidev for VSCode: Present to Tablets`도 같습니다.
 2. 서버가 뜨면 VS Code 안에 **태블릿 발표** 패널이 열리고, 청중용과 발표자용 접속 주소를 QR 코드로 보여 줍니다.
 3. 청중은 청중용 QR 코드로 슬라이드를 엽니다. 발표자는 발표자용 QR 코드로 발표자 화면(노트 · 다음 쪽 · 타이머)을 엽니다.
 4. 발표자가 발표자 화면에서 쪽을 넘기면 청중의 모든 화면이 같은 쪽 · 같은 클릭 단계로 넘어갑니다.
@@ -119,7 +119,7 @@ Slidev는 이렇게 찾습니다.
 
 ### 빌드 · 내보내기
 
-우클릭 → **Build with Slidev** 하위 메뉴에서 형식을 고릅니다. 명령 팔레트에서 `Hossam Open with Slidev: PDF (.pdf)`처럼 `Hossam Open with Slidev:`로 시작하는 명령으로도 실행합니다.
+우클릭 → **Build with Slidev** 하위 메뉴에서 형식을 고릅니다. 명령 팔레트에서 `Hossam Open with Slidev for VSCode: PDF (.pdf)`처럼 `Hossam Open with Slidev for VSCode:`로 시작하는 명령으로도 실행합니다.
 
 탐색기에서 md 파일을 여러 개 선택하고 실행하면 선택한 파일을 차례로 처리합니다. 진행 알림에 `(2/5)`처럼 순서가 보이고, 끝나면 완료·실패 개수를 한 번에 알립니다. 하나를 취소하면 남은 파일은 하지 않습니다.
 
@@ -224,7 +224,7 @@ node $cli build slides.md
 | 에이전트 | 연결 방법 |
 |:--|:--|
 | GitHub Copilot (에이전트 모드) | 자동. VS Code 1.101 이상에서 확장을 설치하면 도구 목록에 나타납니다. |
-| Claude Code · Codex | 처음 한 번 뜨는 알림에서 **연결**을 누르거나, 명령 팔레트에서 `Hossam Open with Slidev: AI 에이전트 연결 (Claude Code · Codex)`을 실행합니다. 각 프로그램의 사용자 설정에 등록되며, 새로 시작하는 대화부터 적용됩니다. |
+| Claude Code · Codex | 처음 한 번 뜨는 알림에서 **연결**을 누르거나, 명령 팔레트에서 `Hossam Open with Slidev for VSCode: AI 에이전트 연결 (Claude Code · Codex)`을 실행합니다. 각 프로그램의 사용자 설정에 등록되며, 새로 시작하는 대화부터 적용됩니다. |
 | 그 밖의 MCP 지원 에이전트 | 명령 `node "<확장 저장소>/mcp.js"`를 MCP 서버로 등록합니다. 확장 저장소는 macOS에서 `~/Library/Application Support/Code/User/globalStorage/leekh.open-with-slidev`, Windows에서 `%APPDATA%\Code\User\globalStorage\leekh.open-with-slidev`입니다. |
 
 에이전트가 쓰는 도구는 다섯 가지입니다.
@@ -239,7 +239,7 @@ node $cli build slides.md
 
 - 미리보기 도구는 VS Code 창이 열려 있어야 합니다. 창이 여럿이면 그 파일이 든 폴더를 연 창에 띄웁니다. `slidev_build`와 `slidev_themes`는 VS Code 없이도 됩니다.
 - 확장과 에이전트는 이 컴퓨터 안(`127.0.0.1`)에서만 통신하고, 창마다 새로 만드는 토큰을 아는 요청만 받습니다.
-- MCP 서버 이름은 `hossam-open-with-slidev`입니다. 0.15 이하에서 Claude Code나 Codex를 연결했다면 `Hossam Open with Slidev: AI 에이전트 연결 (Claude Code · Codex)`을 한 번 실행합니다. 새 이름으로 등록한 뒤 이 확장이 넣은 이전 등록 `open-with-slidev`를 지웁니다. 실행하기 전에도 이전 등록은 그대로 동작합니다.
+- MCP 서버 이름은 `hossam-open-with-slidev`입니다. 0.15 이하에서 Claude Code나 Codex를 연결했다면 `Hossam Open with Slidev for VSCode: AI 에이전트 연결 (Claude Code · Codex)`을 한 번 실행합니다. 새 이름으로 등록한 뒤 이 확장이 넣은 이전 등록 `open-with-slidev`를 지웁니다. 실행하기 전에도 이전 등록은 그대로 동작합니다.
 - 연결을 끊으려면 `claude mcp remove --scope user hossam-open-with-slidev` 또는 `codex mcp remove hossam-open-with-slidev`를 실행합니다.
 
 ### 빈 폴더에서 시작하기
@@ -330,7 +330,7 @@ layout: cover
 - 갤러리: `geist`, `light-icons`, `eloc`, `purplin`, `unicorn`, `zhozhoba`, `penguin`, `vuetiful`, `takahashi`, `academic`, `mokkapps`, `the-unnamed`, `dracula`, `frankfurt`, `hep`, `excali-slide`, `mint`, `neversink`, `nord`, `scholarly`, `field-manual`, `touying`, `tahta`
 - 추천: `terminal`, `bestony2026`, `zhibai`, `legible`
 
-- 캐시 위치는 VS Code의 익스텐션 전역 저장소(`globalStorage/leekh.open-with-slidev/themes`)이며, 명령 팔레트의 **Hossam Open with Slidev: 내장 테마 미리 내려받기**로 여러 개를 한 번에 받아 둘 수 있습니다(오프라인 강의 전에 유용). 내려받는 동안 알림에 경과 시간과 받은 패키지 수가, 출력 창 **Hossam Open with Slidev**에 npm 출력이 보이고, 알림에서 취소할 수 있습니다.
+- 캐시 위치는 VS Code의 익스텐션 전역 저장소(`globalStorage/leekh.open-with-slidev/themes`)이며, 명령 팔레트의 **Hossam Open with Slidev for VSCode: 내장 테마 미리 내려받기**로 여러 개를 한 번에 받아 둘 수 있습니다(오프라인 강의 전에 유용). 내려받는 동안 알림에 경과 시간과 받은 패키지 수가, 출력 창 **Hossam Open with Slidev**에 npm 출력이 보이고, 알림에서 취소할 수 있습니다.
 - 일부 테마(purplin, light-icons, unicorn, zhozhoba)는 Slidev 전체를 의존성으로 끌어와 캐시가 수백 MB가 됩니다. 처음 내려받을 때 수 분 걸릴 수 있습니다.
 - 목록에 없는 테마는 Slidev가 터미널에서 설치 여부를 묻는 기존 방식대로 동작하고, `openWithSlidev.defaultThemePath`로 경로나 npm 이름을 직접 지정할 수도 있습니다. 프런트매터의 테마가 프로젝트에도 내장 목록에도 없으면 실행 전에 경고를 띄웁니다(npm에 없는 이름이면 Slidev 설치가 404로 실패합니다).
 
@@ -353,7 +353,7 @@ sidebar: true      # 생략하면 켬
 
 ## 설정
 
-설정 화면에서 "Hossam Open with Slidev"로 검색하거나 `settings.json`에 적습니다.
+설정 화면에서 "Hossam Open with Slidev for VSCode"로 검색하거나 `settings.json`에 적습니다.
 
 | 설정 | 기본값 | 설명 |
 |---|---|---|
@@ -400,7 +400,7 @@ sidebar: true      # 생략하면 켬
 
 ## 설치
 
-Marketplace에서 "Hossam Open with Slidev"를 검색해 설치하거나, [Releases](https://github.com/leekh4232/open-with-slidev/releases)에서 `.vsix`를 받아 설치합니다.
+Marketplace에서 "Hossam Open with Slidev for VSCode"를 검색해 설치하거나, [Releases](https://github.com/leekh4232/open-with-slidev/releases)에서 `.vsix`를 받아 설치합니다.
 
 새 버전은 VS Code의 확장 자동 업데이트(설정 `extensions.autoUpdate`, 기본 켜짐)로 설치됩니다. 이 설정이 꺼져 있으면 확장이 처음 켜질 때 한 번만 켜기를 권하는 알림을 띄웁니다.
 

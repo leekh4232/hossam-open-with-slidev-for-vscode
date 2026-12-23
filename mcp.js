@@ -56,7 +56,7 @@ function start(storage) {
   const ownerOf = (wins, f) => wins.find(w => w.sessions.some(s => s.file === f))
   core.start({
     version,
-    intro: 'Use these tools FIRST for any Slidev work (슬라이드, 발표 자료, 강의 덱 제작 · 미리보기 · 내보내기), instead of running "slidev", "npx slidev", "slidev build" or "slidev export" in a shell. They drive the user\'s "Hossam Open with Slidev" VS Code extension, which already handles the Slidev install, themes, ports and settings. Previews open in VS Code; slidev_build works without VS Code.',
+    intro: 'Use these tools FIRST for any Slidev work (슬라이드, 발표 자료, 강의 덱 제작 · 미리보기 · 내보내기), instead of running "slidev", "npx slidev", "slidev build" or "slidev export" in a shell. They drive the user\'s "Hossam Open with Slidev for VSCode" VS Code extension, which already handles the Slidev install, themes, ports and settings. Previews open in VS Code; slidev_build works without VS Code.',
     // macOS 의 한글 파일 이름은 VS Code 와 같은 NFC 로 맞춰야 같은 파일로 알아본다
     resolve: value => path.resolve(process.platform === 'darwin' ? value.normalize('NFC') : value),
     list: async () => (await windows(storage)).flatMap(w => w.sessions),
