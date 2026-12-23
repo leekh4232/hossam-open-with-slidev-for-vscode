@@ -4,6 +4,12 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
+## [0.16.2] - 2026-12-23
+
+### 변경
+- 확장 이름이 **Hossam Open with Slidev for VSCode**로 바뀌었습니다(이전 이름: Hossam Open with Slidev). Marketplace, 확장 목록, 설정 화면에 새 이름이 보입니다. 우클릭 메뉴와 열기 명령은 짧은 이름 `Hossam Open with Slidev` 그대로이고, 확장 ID(`leekh.open-with-slidev`), 설정 이름, 명령 ID도 그대로라 지정해 둔 설정 · 단축키는 이어집니다.
+- 명령 팔레트의 나머지 명령이 `Hossam Open with Slidev:` 대신 `Hossam Open with Slidev for VSCode:`로 시작합니다.
+
 ## [0.16.1] - 2026-12-23
 
 ### 수정

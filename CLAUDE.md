@@ -1,10 +1,10 @@
-# Hossam Open with Slidev 작업 지침
+# Hossam Open with Slidev for VSCode 작업 지침
 
 마크다운 덱을 Slidev로 띄우고 내보내는 세 제품의 저장소입니다. 빌드 도구 없이 순수 JavaScript로 동작합니다.
 
 | 제품 | 위치 | 배포 |
 |:--|:--|:--|
-| VS Code 확장 `leekh.open-with-slidev` | 저장소 루트(`extension.js` · `cli.js` · `launch.js` · `mcp.js`) | Marketplace. 커밋 메시지의 `build`로 시작 |
+| VS Code 확장 「Hossam Open with Slidev for VSCode」 `leekh.open-with-slidev` | 저장소 루트(`extension.js` · `cli.js` · `launch.js` · `mcp.js`) | Marketplace. 커밋 메시지의 `build`로 시작 |
 | Claude Code 플러그인 `open-with-slidev-for-claude` | `plugin/`, 목록은 `.claude-plugin/marketplace.json` | `main`에 push하면 GitHub에서 설치됨 |
 | Codex 플러그인 `open-with-slidev-for-codex` | `plugin/`, 목록은 `.agents/plugins/marketplace.json` | 위와 같음 |
 
