@@ -1,5 +1,11 @@
 # Hossam Open with Slidev for VSCode 작업 지침
 
+VS Code 확장 「Hossam Open with Slidev for VSCode」의 저장소임. 구조와 작업 순서는 `CLAUDE.md`를 읽고 따름
+
+## 공통 코드
+
+`plugin/server/`의 사본이 별도 저장소 https://github.com/leekh4232/hossam-open-with-slidev-for-ai 의 `plugin/server/`에도 있음. 한쪽을 고치면 다른 쪽도 확인함
+
 ## 수정사항 문서 반영
 
 > 앱 수정사항은 README.md와 앱 소개 웹 페이지까지만 반영함. HossamApps 카드와 블로그 글은 고치지 않고 총괄 팀장 똘똘이에게 넘김(2026-12-18 주인 결정)

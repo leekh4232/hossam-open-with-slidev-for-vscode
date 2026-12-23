@@ -1,6 +1,6 @@
 # Hossam Open with Slidev for VSCode
 
-> 마크다운 파일을 우클릭 한 번으로 Slidev 슬라이드로 열고(태블릿 발표: 발표자가 넘기면 청중 태블릿도 함께 넘어감), HTML 한 파일 · PDF · PPTX · PNG · Markdown으로 내보내는 VS Code 확장. 확장 설치 뒤 터미널에서 `npm install -g @slidev/cli @slidev/theme-default`로 Slidev를 직접 한 번 설치한다. 같은 빌드를 VS Code 없이 실행하는 명령줄(`cli.js`)이 들어 있어 스크립트가 쓸 수 있고, Claude Code · GitHub Copilot · Codex 같은 AI 에이전트는 함께 든 MCP 서버로 미리보기와 빌드를 도구로 쓴다. (A VS Code extension that opens a Markdown file as a Slidev deck with one right-click, presents it to tablets on the same Wi-Fi with the audience following the presenter, and exports it to a single self-contained HTML file, PDF, PPTX, PNG or Markdown. It also ships a command line, `cli.js`, that runs the same builds without VS Code, and an MCP server that lets AI agents such as Claude Code, GitHub Copilot and Codex preview and export decks. Several decks can be open at once, each on its own port.)
+> 마크다운 파일을 우클릭 한 번으로 Slidev 슬라이드로 열고(태블릿 발표: 발표자가 넘기면 청중 태블릿도 함께 넘어감), HTML 한 파일 · PDF · PPTX · PNG · Markdown으로 내보내는 VS Code 확장. 확장 설치 뒤 터미널에서 `npm install -g @slidev/cli @slidev/theme-default`로 Slidev를 직접 한 번 설치한다. 같은 빌드를 VS Code 없이 실행하는 명령줄(`cli.js`)이 들어 있어 스크립트가 쓸 수 있고, Claude Code · GitHub Copilot · Codex 같은 AI 에이전트는 함께 든 MCP 서버로 미리보기와 빌드를 도구로 쓴다. (A VS Code extension that opens a Markdown file as a Slidev deck with one right-click, presents it to tablets on the same Wi-Fi with the audience following the presenter, and exports it to a single self-contained HTML file, PDF, PPTX, PNG or Markdown. It also ships a command line, `cli.js`, that runs the same builds without VS Code, and an MCP server that lets AI agents such as Claude Code, GitHub Copilot and Codex preview and export decks. Several decks can be open at once, each on its own port. To use Slidev without VS Code, in the Claude or ChatGPT desktop app, install Hossam Open with Slidev for AI: https://github.com/leekh4232/hossam-open-with-slidev-for-ai)
 
 ## AI로 쓰기
 
@@ -9,15 +9,12 @@
 - AI 사용량 예상 감소율. **실제로 측정한 값이 아니라 Claude Code가 추정한 값**이며 작업과 모델, 대화 길이에 따라 달라진다. 기준은 그 작업을 하며 AI가 새로 읽고 쓰는 토큰이고, 요금이나 구독 한도의 감소율이 아니다
   - 열기 · 내보내기 · 중지: 60~80%
   - 내용 작성까지 포함한 전체 작업: 10~25%
-  - Claude Code 패널 버튼으로 직접 조작: 100%(AI를 쓰지 않음)
   - 기본 테마로 한 번 열기만 할 때: 거의 줄지 않음
 
 ## 제품
 
 - VS Code 확장 `leekh.open-with-slidev`: 우클릭 메뉴, 태블릿 발표, 명령줄. 설치는 `code --install-extension leekh.open-with-slidev`
-- Claude Code 플러그인 `open-with-slidev-for-claude`: VS Code 없이 동작. 대화창에 `/plugin marketplace add https://github.com/leekh4232/hossam-open-with-slidev-for-vscode`, `/plugin install open-with-slidev-for-claude@open-with-slidev`를 차례로 입력. `/slidev-panel`로 버튼 패널을 연다
-- Codex 플러그인 `open-with-slidev-for-codex`: VS Code 없이 동작. 터미널에서 `codex plugin marketplace add https://github.com/leekh4232/hossam-open-with-slidev-for-vscode`, `codex plugin add open-with-slidev-for-codex@open-with-slidev`를 차례로 실행
-- 셋 다 같은 MCP 도구(`slidev_open` · `slidev_list` · `slidev_stop` · `slidev_build` · `slidev_themes`)를 쓴다. 한 에이전트에는 확장 연결과 플러그인 중 하나만 켠다
+- VS Code 없이 Claude · ChatGPT 데스크톱 앱에서 쓸 때: 별도 제품 [Hossam Open with Slidev for AI](https://github.com/leekh4232/hossam-open-with-slidev-for-ai)
 
 ## VS Code 확장
 
@@ -40,7 +37,6 @@
 ## Docs
 
 - [README (전체 설명 · 설정 · 동작 순서)](https://raw.githubusercontent.com/leekh4232/hossam-open-with-slidev-for-vscode/main/README.md): 사용법, 내장 테마 목록, 설정, 빌드 규칙
-- [플러그인 안내 (Claude Code · Codex)](https://raw.githubusercontent.com/leekh4232/hossam-open-with-slidev-for-vscode/main/plugin/README.md): 설치, 도구, 설정
 - [소개 페이지](https://open-with-slidev.hossam.kr/): 기능 요약
 
 ## Optional

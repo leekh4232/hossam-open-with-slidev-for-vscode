@@ -1,4 +1,4 @@
-// Hossam Open with Slidev — AI 에이전트용 MCP 서버의 VS Code 연결부. 도구 정의와 통신은 플러그인과 같은 plugin/server/mcp-core.js 를 쓴다.
+// Hossam Open with Slidev — AI 에이전트용 MCP 서버의 VS Code 연결부. 도구 정의와 통신은 plugin/server/mcp-core.js 를 쓴다.
 // 미리보기(open · list · stop)는 열려 있는 VS Code 창의 확장에 맡기고(접속 정보는 <확장 저장소>/windows/*.json),
 // 내보내기(build)는 cli.js 를 그대로 돌린다. 확장이 <확장 저장소>/mcp.js 에 써 두는 파일이 start(저장소) 를 부른다.
 const path = require('path')
