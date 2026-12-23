@@ -98,7 +98,7 @@ Slidev는 이렇게 찾습니다.
 2. 편집기 안에서 우클릭 → **Hossam Open with Slidev**. 탐색기에서 파일을 우클릭해도 됩니다.
 3. 저장하지 않은 내용이 있으면 먼저 저장하고, 터미널에서 서버가 뜬 뒤 브라우저(또는 Simple Browser 탭)에 슬라이드가 열립니다.
 
-명령 팔레트(`Cmd/Ctrl+Shift+P`)에서 `Hossam Open with Slidev: Hossam Open with Slidev`로도 실행할 수 있습니다. md 편집기가 열려 있지 않으면 워크스페이스의 md 파일 목록이 떠서 고를 수 있습니다.
+명령 팔레트(`Cmd/Ctrl+Shift+P`)에서 `Hossam Open with Slidev`로도 실행할 수 있습니다. md 편집기가 열려 있지 않으면 워크스페이스의 md 파일 목록이 떠서 고를 수 있습니다.
 
 다른 md를 열면 다음 빈 포트에 서버가 하나 더 뜨고, 먼저 띄운 슬라이드는 그대로 남습니다. 터미널 이름에 파일 이름과 포트가 보입니다(`Slidev: slides.md :3030`). 서버를 끄려면 해당 터미널에서 `Ctrl+C`를 누르거나 터미널을 닫습니다. md 편집기 탭을 닫으면 그 파일의 서버도 함께 꺼집니다. 편집기를 닫고 브라우저만 보며 발표하려면 `openWithSlidev.stopOnClose`를 끕니다.
 

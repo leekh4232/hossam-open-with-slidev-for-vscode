@@ -21,8 +21,7 @@
     "commands": [
       {
         "command": "openWithSlidev.open",
-        "title": "Hossam Open with Slidev",
-        "category": "Hossam Open with Slidev"
+        "title": "Hossam Open with Slidev"
       },
       {
         "command": "openWithSlidev.present",

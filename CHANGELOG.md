@@ -4,6 +4,11 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
+## [0.16.1] - 2026-12-23
+
+### 수정
+- 명령 팔레트의 열기 명령에 이름이 두 번 보이던 문제를 고쳤습니다. `Hossam Open with Slidev: Hossam Open with Slidev`가 우클릭 메뉴와 같은 `Hossam Open with Slidev`로 보입니다. 명령 ID(`openWithSlidev.open`)와 지정해 둔 단축키는 그대로입니다.
+
 ## [0.16.0] - 2026-12-23
 
 ### 변경
