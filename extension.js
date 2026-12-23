@@ -1,4 +1,4 @@
-// Open with Slidev — 우클릭한 md 파일을 Slidev 개발 서버로 띄운다.
+// Hossam Open with Slidev — 우클릭한 md 파일을 Slidev 개발 서버로 띄운다.
 // 동작: md 파일 폴더에서 위로 올라가며 Slidev 가 설치된 프로젝트(node_modules/.bin/slidev 또는 package.json 의 @slidev/cli)를 찾고
 //       (projectRoot 설정이 있으면 그 폴더), 빈 포트를 골라 그 폴더의 터미널에서 `node <slidev.mjs> <상대경로> --port N …` 을 실행한다.
 //       쓰는 Slidev: 프로젝트(루트 위쪽 node_modules/@slidev/cli)에 있으면 그것(버전을 고정한 저장소 존중), 없으면 전역 설치(npm -g).
@@ -104,7 +104,7 @@ function findLocalPackage(startDir, pkg) {
 function cacheInit(cacheDir) {
   fs.mkdirSync(cacheDir, { recursive: true })
   const pkg = path.join(cacheDir, 'package.json')
-  if (!fs.existsSync(pkg)) fs.writeFileSync(pkg, JSON.stringify({ name: 'open-with-slidev-themes', private: true, description: 'Open with Slidev 익스텐션이 내려받은 Slidev 테마 캐시' }, null, 2))
+  if (!fs.existsSync(pkg)) fs.writeFileSync(pkg, JSON.stringify({ name: 'open-with-slidev-themes', private: true, description: 'Hossam Open with Slidev 익스텐션이 내려받은 Slidev 테마 캐시' }, null, 2))
   // legacy-peer-deps: 테마의 peer(@slidev/cli 등)를 끌어오지 않게. fetch-*: 느린 회선·큰 tarball 에서 끊기지 않게 재시도와 시간을 넉넉히
   fs.writeFileSync(path.join(cacheDir, '.npmrc'), 'legacy-peer-deps=true\naudit=false\nfund=false\nprogress=false\nfetch-retries=5\nfetch-timeout=600000\n')
 }
@@ -255,7 +255,7 @@ function qpdfDir(toolsDir) { const p = path.join(toolsDir, 'node_modules', QPDF_
 function installQpdf(toolsDir, opts = {}) {
   fs.mkdirSync(toolsDir, { recursive: true })
   const pkg = path.join(toolsDir, 'package.json')
-  if (!fs.existsSync(pkg)) fs.writeFileSync(pkg, JSON.stringify({ name: 'open-with-slidev-tools', private: true, description: 'Open with Slidev 익스텐션이 내려받은 도구 캐시' }, null, 2))
+  if (!fs.existsSync(pkg)) fs.writeFileSync(pkg, JSON.stringify({ name: 'open-with-slidev-tools', private: true, description: 'Hossam Open with Slidev 익스텐션이 내려받은 도구 캐시' }, null, 2))
   if (!fs.existsSync(path.join(toolsDir, '.npmrc'))) fs.writeFileSync(path.join(toolsDir, '.npmrc'), 'audit=false\nfund=false\nprogress=false\nfetch-retries=5\nfetch-timeout=600000\n')
   return runNpm(toolsDir, `install --loglevel=http "${QPDF_PKG}"`, opts)
 }
@@ -368,7 +368,7 @@ function activate(context) {
   const autoUpdate = vscode.workspace.getConfiguration('extensions').get('autoUpdate')
   if (!context.globalState.get(askedKey) && (autoUpdate === false || autoUpdate === 'onlySelectedExtensions')) {
     context.globalState.update(askedKey, true)
-    vscode.window.showInformationMessage('Open with Slidev: 확장 자동 업데이트가 꺼져 있습니다. 켜면 새 버전이 나올 때 자동으로 설치됩니다.', '켜기', '그대로 두기').then(pick => {
+    vscode.window.showInformationMessage('Hossam Open with Slidev: 확장 자동 업데이트가 꺼져 있습니다. 켜면 새 버전이 나올 때 자동으로 설치됩니다.', '켜기', '그대로 두기').then(pick => {
       if (pick === '켜기') vscode.workspace.getConfiguration('extensions').update('autoUpdate', true, vscode.ConfigurationTarget.Global)
     })
   }
@@ -376,13 +376,13 @@ function activate(context) {
   const cacheDir = path.join(context.globalStorageUri.fsPath, 'themes')    // 내장 테마 캐시
   const toolsDir = path.join(context.globalStorageUri.fsPath, 'tools')     // 확장 전용 도구 캐시 (qpdf-wasm 등)
   const launcher = path.join(context.extensionPath, 'launch.js')            // 터미널 실행기 (배너 출력 + Slidev 실행)
-  const out = vscode.window.createOutputChannel('Open with Slidev')   // npm 설치 출력
+  const out = vscode.window.createOutputChannel('Hossam Open with Slidev')   // npm 설치 출력
   context.subscriptions.push(out)
   /** npm 설치를 돌리며 경과 시간과 받은 패키지 수를 알림에, npm 출력을 출력 창에 보여 준다. run(opts) 가 실제 설치. 취소하면 'cancelled' 로 던진다. */
   const withInstallProgress = (what, manual, run) => {
     out.show(true)
-    out.appendLine(`[Open with Slidev] ${what} 내려받기 (직접 하려면: ${manual})`)
-    return vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: 'Open with Slidev', cancellable: true }, (progress, token) => {
+    out.appendLine(`[Hossam Open with Slidev] ${what} 내려받기 (직접 하려면: ${manual})`)
+    return vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: 'Hossam Open with Slidev', cancellable: true }, (progress, token) => {
       const t0 = Date.now(); let fetched = 0
       const tick = () => progress.report({ message: `${what} 내려받는 중 (처음 한 번, 수 분 걸릴 수 있음) · ${Math.round((Date.now() - t0) / 1000)}초 · 패키지 ${fetched}개` })
       tick(); const timer = setInterval(tick, 1000)
@@ -417,7 +417,7 @@ function activate(context) {
       await cfg().update('slidevPath', dir, vscode.ConfigurationTarget.Global)
       return true
     } catch (e) {
-      out.appendLine(`[Open with Slidev] 설정 openWithSlidev.slidevPath 에 기록하지 못했습니다 (${e.message}). 이번에는 ${dir} 로 실행합니다.`)
+      out.appendLine(`[Hossam Open with Slidev] 설정 openWithSlidev.slidevPath 에 기록하지 못했습니다 (${e.message}). 이번에는 ${dir} 로 실행합니다.`)
       return false
     }
   }
@@ -428,11 +428,11 @@ function activate(context) {
         const found = await detectGlobalSlidev(cfg().get('slidevPath'))
         if (found) {
           if (!found.recorded && await recordSlidevPath(found.dir)) {
-            out.appendLine(`[Open with Slidev] 전역 Slidev: ${found.dir} → 설정 openWithSlidev.slidevPath 에 기록`)
+            out.appendLine(`[Hossam Open with Slidev] 전역 Slidev: ${found.dir} → 설정 openWithSlidev.slidevPath 에 기록`)
           }
           return found.dir
         }
-        if (!(await askManualInstall('Open with Slidev', 'Slidev', installCmd, ' 이미 설치돼 있으면 설정 openWithSlidev.slidevPath 에 @slidev/cli 폴더 경로를 적으세요.'))) return null
+        if (!(await askManualInstall('Hossam Open with Slidev', 'Slidev', installCmd, ' 이미 설치돼 있으면 설정 openWithSlidev.slidevPath 에 @slidev/cli 폴더 경로를 적으세요.'))) return null
       }
     })().finally(() => { globalSlidev = null })
     return globalSlidev
@@ -448,8 +448,8 @@ function activate(context) {
       return cachedThemePath(cacheDir, entry.pkg)
     } catch (e) {
       if (e.message === 'cancelled') return null
-      out.appendLine(`[Open with Slidev] 설치 실패: ${e.message}`)
-      vscode.window.showErrorMessage(`Open with Slidev: 테마 '${entry.name}' 설치 실패. 출력 창을 확인하세요. 터미널에서 직접: cd "${cacheDir}" && npm install --save ${entry.pkg}`)
+      out.appendLine(`[Hossam Open with Slidev] 설치 실패: ${e.message}`)
+      vscode.window.showErrorMessage(`Hossam Open with Slidev: 테마 '${entry.name}' 설치 실패. 출력 창을 확인하세요. 터미널에서 직접: cd "${cacheDir}" && npm install --save ${entry.pkg}`)
       return null
     }
   }
@@ -466,7 +466,7 @@ function activate(context) {
       vscode.window.showInformationMessage(`테마 ${todo.map(t => t.name).join(', ')} 준비 완료 (${cacheDir})`)
     } catch (e) {
       if (e.message === 'cancelled') return
-      out.appendLine(`[Open with Slidev] 설치 실패: ${e.message}`)
+      out.appendLine(`[Hossam Open with Slidev] 설치 실패: ${e.message}`)
       vscode.window.showErrorMessage(`테마 설치 실패. 출력 창을 확인하세요. 터미널에서 직접: cd "${cacheDir}" && npm install --save ${todo.map(t => t.pkg).join(' ')}`)
     }
   }))
@@ -483,8 +483,8 @@ function activate(context) {
       .map(i => ({ label: path.basename(i.rel), description: path.dirname(i.rel) === '.' ? '' : path.dirname(i.rel), uri: i.uri }))
     if (!items.length) {
       vscode.window.showWarningMessage(found.length
-        ? `Open with Slidev: filePatterns 설정(${patterns.join(', ')})에 맞는 md 파일이 워크스페이스에 없습니다.`
-        : 'Open with Slidev: 마크다운(.md) 파일을 열고 실행하거나, md 파일이 있는 폴더를 여세요.')
+        ? `Hossam Open with Slidev: filePatterns 설정(${patterns.join(', ')})에 맞는 md 파일이 워크스페이스에 없습니다.`
+        : 'Hossam Open with Slidev: 마크다운(.md) 파일을 열고 실행하거나, md 파일이 있는 폴더를 여세요.')
       return null
     }
     const pick = await vscode.window.showQuickPick(items, { title: 'Slidev 로 열 마크다운 파일', placeHolder: '파일 이름이나 폴더로 검색', matchOnDescription: true })
@@ -497,7 +497,7 @@ function activate(context) {
     const isMd = u => u && u.scheme === 'file' && /\.md$/i.test(u.fsPath)
     let target = uri instanceof vscode.Uri ? uri : vscode.window.activeTextEditor?.document.uri
     if (!isMd(target)) {
-      if (uri instanceof vscode.Uri) { vscode.window.showWarningMessage('Open with Slidev: 마크다운(.md) 파일에서 실행하세요.'); return }
+      if (uri instanceof vscode.Uri) { vscode.window.showWarningMessage('Hossam Open with Slidev: 마크다운(.md) 파일에서 실행하세요.'); return }
       target = await pickMarkdown()
       if (!target) return
     }
@@ -505,7 +505,7 @@ function activate(context) {
     const ws = vscode.workspace.getWorkspaceFolder(target)?.uri.fsPath
     const relWs = ws ? path.relative(ws, file) : path.basename(file)
     if (!matchesPatterns(relWs, c.get('filePatterns', ['**/*.md']))) {
-      vscode.window.showWarningMessage(`Open with Slidev: 이 파일은 filePatterns 설정(${c.get('filePatterns').join(', ')})에 맞지 않습니다.`)
+      vscode.window.showWarningMessage(`Hossam Open with Slidev: 이 파일은 filePatterns 설정(${c.get('filePatterns').join(', ')})에 맞지 않습니다.`)
       return
     }
     const doc = vscode.workspace.textDocuments.find(d => d.uri.fsPath === file)
@@ -523,7 +523,7 @@ function activate(context) {
   }
 
   /** 오류를 알림으로 보여 주고 { error } 를 돌려준다 (AI 에이전트에게도 같은 문장이 간다) */
-  const fail = error => { vscode.window.showErrorMessage(`Open with Slidev: ${error}`); return { error } }
+  const fail = error => { vscode.window.showErrorMessage(`Hossam Open with Slidev: ${error}`); return { error } }
   /** opts.present: 태블릿 발표로 띄울 때 true (--remote 로 띄우고 접속 주소·QR 패널을 연다).
    *  opts.agent: AI 에이전트가 부를 때 true. 떠 있는 서버는 화면을 건드리지 않고 주소만 돌려주고, 사용자에게 묻고 기다리는 대신 오류로 끝낸다.
    *  opts.restart: 떠 있어도 다시 띄운다. 돌려주는 값: { url, port } · { error } · undefined(취소했거나 대상이 아님) */
@@ -535,7 +535,7 @@ function activate(context) {
     if (starting.has(file)) {
       if (opts.agent) return starting.get(file)
       sessions.get(file)?.terminal.show(cfg().get('previewIn') === 'vscode')
-      vscode.window.showInformationMessage(`Open with Slidev: ${path.basename(file)} 를 아직 시작하는 중입니다. 기다리거나 알림에서 취소하세요.`)
+      vscode.window.showInformationMessage(`Hossam Open with Slidev: ${path.basename(file)} 를 아직 시작하는 중입니다. 기다리거나 알림에서 취소하세요.`)
       return
     }
     // 에이전트가 다시 띄우면 태블릿 발표는 태블릿 발표로 이어 간다
@@ -557,7 +557,7 @@ function activate(context) {
   const showPresentPanel = (file, port, password, pkgDirs) => {
     const hosts = lanAddresses()
     if (!hosts.length) {
-      vscode.window.showWarningMessage('Open with Slidev: 이 컴퓨터의 네트워크 주소를 찾지 못했습니다. Wi-Fi 에 연결돼 있는지 확인하세요.')
+      vscode.window.showWarningMessage('Hossam Open with Slidev: 이 컴퓨터의 네트워크 주소를 찾지 못했습니다. Wi-Fi 에 연결돼 있는지 확인하세요.')
       return
     }
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -670,7 +670,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     if (agent && themeMissing) return fail(`프런트매터의 theme '${themeMissing}' 가 프로젝트에 설치돼 있지 않고 내장 목록에도 없습니다.${pathHint}`)
     if (themeMissing && !notified.has(`theme:${themeMissing}`)) {
       notified.add(`theme:${themeMissing}`)
-      vscode.window.showWarningMessage(`Open with Slidev: 프런트매터의 theme '${themeMissing}' 가 프로젝트에 설치돼 있지 않고 내장 목록에도 없습니다. Slidev 가 터미널에서 npm 설치 여부를 묻고, npm 에 그 패키지가 없으면 실패합니다.${pathHint}`)
+      vscode.window.showWarningMessage(`Hossam Open with Slidev: 프런트매터의 theme '${themeMissing}' 가 프로젝트에 설치돼 있지 않고 내장 목록에도 없습니다. Slidev 가 터미널에서 npm 설치 여부를 묻고, npm 에 그 패키지가 없으면 실패합니다.${pathHint}`)
     }
 
     const terminal = vscode.window.createTerminal({ name: `Slidev: ${path.basename(file)} :${port}`, cwd: root })
@@ -692,7 +692,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
 
     // 로딩 알림: 경과 시간을 1초마다 갱신하고, 취소하면 터미널을 닫는다
     const up = await vscode.window.withProgress(
-      { location: vscode.ProgressLocation.Notification, title: 'Open with Slidev', cancellable: true },
+      { location: vscode.ProgressLocation.Notification, title: 'Hossam Open with Slidev', cancellable: true },
       (progress, token) => {
         const t0 = Date.now()
         const tickMsg = () => progress.report({ message: `Slidev 서버 시작 중 · 포트 ${port} · ${Math.round((Date.now() - t0) / 1000)}초` })
@@ -761,7 +761,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
       const skipped = []
       const result = await runWithProgress(`${tag(opts)}${path.basename(file)} 빌드 중`, `node "${builder}" ${token}`, root, l => { if (l.startsWith('SKIPPED ')) skipped.push(l.slice(8)) })
       if (result === 'cancelled') return 'cancelled'
-      if (!result) { if (!opts.batch) vscode.window.showErrorMessage('Build with Slidev: 빌드에 실패했습니다. 출력 창 Open with Slidev 를 확인하세요.'); return false }
+      if (!result) { if (!opts.batch) vscode.window.showErrorMessage('Build with Slidev: 빌드에 실패했습니다. 출력 창 Hossam Open with Slidev 를 확인하세요.'); return false }
       if (opts.batch || opts.quiet) return outFile
       const note = skipped.length ? ` public 폴더 파일 ${skipped.length}개는 넣지 못했습니다(출력 창의 SKIPPED).` : ''
       const pick = await vscode.window.showInformationMessage(`Build with Slidev: ${path.basename(outFile)} 를 만들었습니다. 이 파일 하나만 있으면 더블클릭으로 열립니다.${note}`, '브라우저로 열기', '폴더에서 보기')
@@ -852,11 +852,11 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
       out.appendLine(`$ ${command}`)
       const result = await runWithProgress(`${tag(opts)}${path.basename(file)} → ${fmt.name} 내보내는 중`, command, root)
       if (result === 'cancelled') return 'cancelled'
-      if (!result) { if (!opts.batch) vscode.window.showErrorMessage(`Build with Slidev: ${fmt.name} 내보내기에 실패했습니다. 출력 창 Open with Slidev 를 확인하세요.`); return false }
+      if (!result) { if (!opts.batch) vscode.window.showErrorMessage(`Build with Slidev: ${fmt.name} 내보내기에 실패했습니다. 출력 창 Hossam Open with Slidev 를 확인하세요.`); return false }
       if (opts.password) {
         const encRes = await encryptPdf(outPath, opts.password, `${tag(opts)}${path.basename(outPath)} 비밀번호 설정 중`, root)
         if (encRes === 'cancelled') return 'cancelled'
-        if (!encRes) { if (!opts.batch) vscode.window.showErrorMessage('Build with Slidev: PDF 비밀번호 설정에 실패해 암호화되지 않은 PDF 를 지웠습니다. 출력 창 Open with Slidev 를 확인하세요.'); return false }
+        if (!encRes) { if (!opts.batch) vscode.window.showErrorMessage('Build with Slidev: PDF 비밀번호 설정에 실패해 암호화되지 않은 PDF 를 지웠습니다. 출력 창 Hossam Open with Slidev 를 확인하세요.'); return false }
       }
       if (opts.batch || opts.quiet) return outPath
       const shown = fmt.dir ? `${path.basename(outPath)} 폴더` : format === 'md' ? `${path.basename(path.dirname(outPath))} 폴더(md 와 슬라이드 PNG)` : path.basename(outPath)
@@ -895,7 +895,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     const failed = results.filter(x => x.r === false)
     const stopped = results.length < list.length
     const msg = `Build with Slidev: ${list.length}개 중 ${done.length}개 완료` +
-      (failed.length ? `, 실패 ${failed.length}개 (${failed.map(x => path.basename(x.file)).join(', ')}). 출력 창 Open with Slidev 를 확인하세요.` : '') +
+      (failed.length ? `, 실패 ${failed.length}개 (${failed.map(x => path.basename(x.file)).join(', ')}). 출력 창 Hossam Open with Slidev 를 확인하세요.` : '') +
       (stopped ? ` 취소해서 나머지 ${list.length - results.length}개는 하지 않았습니다.` : '')
     const show = failed.length ? vscode.window.showWarningMessage : vscode.window.showInformationMessage
     const pick = await show(msg, ...(done.length ? ['폴더에서 보기'] : []))
@@ -993,8 +993,8 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
   // 에이전트 설정에는 버전이 바뀌어도 그대로인 경로를 적어야 해서, 확장 저장소에 지금 버전의 mcp.js 를 부르는 파일을 둔다
   const mcpEntry = path.join(storageDir, 'mcp.js')
   fs.mkdirSync(path.dirname(windowFile), { recursive: true })
-  fs.writeFileSync(mcpEntry, `// Open with Slidev 확장이 켜질 때마다 다시 쓴다\nrequire(${JSON.stringify(path.join(context.extensionPath, 'mcp.js'))}).start(__dirname)\n`)
-  server.on('error', e => out.appendLine(`[Open with Slidev] AI 에이전트 연결을 열지 못했습니다: ${e.message}`))
+  fs.writeFileSync(mcpEntry, `// Hossam Open with Slidev 확장이 켜질 때마다 다시 쓴다\nrequire(${JSON.stringify(path.join(context.extensionPath, 'mcp.js'))}).start(__dirname)\n`)
+  server.on('error', e => out.appendLine(`[Hossam Open with Slidev] AI 에이전트 연결을 열지 못했습니다: ${e.message}`))
   server.listen(0, '127.0.0.1', () => {
     writeWindow()
     context.subscriptions.push(
@@ -1004,10 +1004,12 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
   })
   context.subscriptions.push({ dispose: () => { server.close(); fs.rmSync(windowFile, { force: true }) } })
 
+  const MCP_NAME = 'hossam-open-with-slidev'
+  const OLD_MCP_NAME = 'open-with-slidev'   // 0.15 까지 등록하던 이름
   // Copilot 등 VS Code 안의 에이전트: MCP 서버를 확장이 직접 알려 준다 (VS Code 1.101+)
   if (vscode.lm?.registerMcpServerDefinitionProvider) {
     context.subscriptions.push(vscode.lm.registerMcpServerDefinitionProvider('openWithSlidev.mcp', {
-      provideMcpServerDefinitions: () => [new vscode.McpStdioServerDefinition('open-with-slidev', 'node', [mcpEntry], {}, context.extension.packageJSON.version)],
+      provideMcpServerDefinitions: () => [new vscode.McpStdioServerDefinition(MCP_NAME, 'node', [mcpEntry], {}, context.extension.packageJSON.version)],
     }))
   }
   // 자기 설정 파일을 쓰는 에이전트: 그 명령줄로 사용자 전역에 등록한다. Claude Code 는 PATH 에 없어도 그 확장에 든 실행 파일을 쓴다.
@@ -1016,27 +1018,30 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     { name: 'Claude Code', scope: '--scope user', bins: ['claude', claudeExt && path.join(claudeExt.extensionPath, 'resources', 'native-binary', process.platform === 'win32' ? 'claude.exe' : 'claude')] },
     { name: 'Codex', scope: '', bins: ['codex'] },
   ]
+  /** 그 이름의 등록이 이 확장이 넣은 것인지 (mcpEntry 를 실행하는지) */
+  const isOurs = async (bin, name) => (await shellOut(`"${bin}" mcp get ${name}`)).includes(mcpEntry)
   /** 이 컴퓨터에 있는 에이전트와 연결 여부: [{ name, bin, scope, connected }] */
   const findAgents = async () => (await Promise.all(AGENTS.map(async a => {
     for (const bin of a.bins.filter(Boolean)) {
       if (!(await shellOut(`"${bin}" --version`))) continue
-      return { ...a, bin, connected: (await shellOut(`"${bin}" mcp get open-with-slidev`)).includes(mcpEntry) }
+      return { ...a, bin, connected: await isOurs(bin, MCP_NAME) }
     }
   }))).filter(Boolean)
   const connectAgents = async agents => {
     const done = [], failed = []
     for (const a of agents) {
-      await shellOut(`"${a.bin}" mcp remove ${a.scope} open-with-slidev`)   // 다른 경로로 등록된 것이 있으면 바꾼다
-      await shellOut(`"${a.bin}" mcp add ${a.scope} open-with-slidev -- node "${mcpEntry}"`)
-      const ok = (await shellOut(`"${a.bin}" mcp get open-with-slidev`)).includes(mcpEntry)
+      await shellOut(`"${a.bin}" mcp remove ${a.scope} ${MCP_NAME}`)   // 다른 경로로 등록된 것이 있으면 바꾼다
+      await shellOut(`"${a.bin}" mcp add ${a.scope} ${MCP_NAME} -- node "${mcpEntry}"`)
+      const ok = await isOurs(a.bin, MCP_NAME)
+      if (ok && await isOurs(a.bin, OLD_MCP_NAME)) await shellOut(`"${a.bin}" mcp remove ${a.scope} ${OLD_MCP_NAME}`)
       ;(ok ? done : failed).push(a.name)
     }
-    if (done.length) vscode.window.showInformationMessage(`Open with Slidev: ${done.join(' · ')} 에 연결했습니다. 새로 시작하는 대화부터 슬라이드 작업에 이 확장을 씁니다.`)
-    if (failed.length) vscode.window.showErrorMessage(`Open with Slidev: ${failed.join(' · ')} 에 연결하지 못했습니다. MCP 서버를 직접 등록하세요: node "${mcpEntry}"`)
+    if (done.length) vscode.window.showInformationMessage(`Hossam Open with Slidev: ${done.join(' · ')} 에 연결했습니다. 새로 시작하는 대화부터 슬라이드 작업에 이 확장을 씁니다.`)
+    if (failed.length) vscode.window.showErrorMessage(`Hossam Open with Slidev: ${failed.join(' · ')} 에 연결하지 못했습니다. MCP 서버를 직접 등록하세요: node "${mcpEntry}"`)
   }
   context.subscriptions.push(vscode.commands.registerCommand('openWithSlidev.connectAgents', async () => {
     const agents = await findAgents()
-    if (!agents.length) { vscode.window.showInformationMessage(`Open with Slidev: Claude Code 와 Codex 를 찾지 못했습니다. Copilot 은 따로 연결하지 않아도 됩니다. 다른 에이전트에는 이 명령을 MCP 서버로 등록하세요: node "${mcpEntry}"`); return }
+    if (!agents.length) { vscode.window.showInformationMessage(`Hossam Open with Slidev: Claude Code 와 Codex 를 찾지 못했습니다. Copilot 은 따로 연결하지 않아도 됩니다. 다른 에이전트에는 이 명령을 MCP 서버로 등록하세요: node "${mcpEntry}"`); return }
     return connectAgents(agents)
   }))
   // 다른 프로그램의 설정을 바꾸는 일이라 처음 한 번만 묻고, 고른 때에만 등록한다
@@ -1045,7 +1050,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
       const agents = found.filter(a => !a.connected)
       if (!agents.length) return
       context.globalState.update('agentsAsked', true)
-      const pick = await vscode.window.showInformationMessage(`Open with Slidev: ${agents.map(a => a.name).join(' · ')} 가 Slidev 슬라이드를 만들 때 이 확장으로 미리보기와 빌드를 하게 연결할까요?`, '연결', '나중에')
+      const pick = await vscode.window.showInformationMessage(`Hossam Open with Slidev: ${agents.map(a => a.name).join(' · ')} 가 Slidev 슬라이드를 만들 때 이 확장으로 미리보기와 빌드를 하게 연결할까요?`, '연결', '나중에')
       if (pick === '연결') return connectAgents(agents)
     })
   }

@@ -4,6 +4,13 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
+## [0.16.0] - 2026-12-23
+
+### 변경
+- 확장 이름이 **Hossam Open with Slidev**로 바뀌었습니다. 우클릭 메뉴, 알림, 출력 창, 설정 화면에 새 이름이 보입니다. 확장 ID(`leekh.open-with-slidev`), 설정 이름, 명령 ID는 그대로라 업데이트와 지정해 둔 설정 · 단축키는 이어집니다.
+- 명령 팔레트의 명령이 `Slidev:` 대신 `Hossam Open with Slidev:`로 시작합니다.
+- AI 에이전트가 쓰는 MCP 서버 이름이 `open-with-slidev`에서 `hossam-open-with-slidev`로 바뀌었습니다. GitHub Copilot에는 자동으로 적용됩니다. Claude Code와 Codex를 이미 연결했다면 명령 `Hossam Open with Slidev: AI 에이전트 연결 (Claude Code · Codex)`을 한 번 실행하세요. 새 이름으로 등록한 뒤 이 확장이 넣은 이전 등록을 지웁니다. 실행하기 전에도 이전 등록은 그대로 동작합니다. 권한 설정 등에 도구 이름 `mcp__open-with-slidev__*`를 적어 두었다면 `mcp__hossam-open-with-slidev__*`로 고쳐야 합니다.
+
 ## [0.15.0] - 2026-12-13
 
 ### 추가

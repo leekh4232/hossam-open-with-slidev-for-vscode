@@ -1,7 +1,7 @@
 {
   "name": "open-with-slidev",
-  "displayName": "Open with Slidev",
-  "description": "마크다운 파일을 우클릭 → 'Open with Slidev' 로 바로 Slidev 슬라이드를 띄운다. 'Present to Tablets' 로 띄우면 청중과 발표자가 같은 Wi-Fi 의 태블릿으로 접속하고, 발표자가 넘기면 청중 화면도 함께 넘어간다. 프로젝트나 전역의 Slidev 를 찾아 쓰고(없으면 터미널에서 직접 설치할 명령을 안내, 저장소마다 node_modules 를 만들지 않음), 내장 테마 32종을 이름만으로, 테마 폴더는 경로로 쓸 수 있다. 'Build with Slidev' 하위 메뉴로 서버 없이 열리는 HTML 한 파일, PDF, PPTX, PNG, Markdown 으로 내보낸다. 같은 빌드를 VS Code 없이 터미널에서 실행하는 명령줄(cli.js)도 들어 있다. md 파일마다 포트를 따로 써서 여러 덱을 동시에 띄우고, Claude Code · GitHub Copilot · Codex 같은 AI 에이전트는 MCP 도구로 미리보기와 빌드를 한다.",
+  "displayName": "Hossam Open with Slidev",
+  "description": "마크다운 파일을 우클릭 → 'Hossam Open with Slidev' 로 바로 Slidev 슬라이드를 띄운다. 'Present to Tablets' 로 띄우면 청중과 발표자가 같은 Wi-Fi 의 태블릿으로 접속하고, 발표자가 넘기면 청중 화면도 함께 넘어간다. 프로젝트나 전역의 Slidev 를 찾아 쓰고(없으면 터미널에서 직접 설치할 명령을 안내, 저장소마다 node_modules 를 만들지 않음), 내장 테마 32종을 이름만으로, 테마 폴더는 경로로 쓸 수 있다. 'Build with Slidev' 하위 메뉴로 서버 없이 열리는 HTML 한 파일, PDF, PPTX, PNG, Markdown 으로 내보낸다. 같은 빌드를 VS Code 없이 터미널에서 실행하는 명령줄(cli.js)도 들어 있다. md 파일마다 포트를 따로 써서 여러 덱을 동시에 띄우고, Claude Code · GitHub Copilot · Codex 같은 AI 에이전트는 MCP 도구로 미리보기와 빌드를 한다.",
   "version": "0.15.0",
   "publisher": "leekh",
   "license": "MIT",
@@ -21,69 +21,69 @@
     "commands": [
       {
         "command": "openWithSlidev.open",
-        "title": "Open with Slidev",
-        "category": "Slidev"
+        "title": "Hossam Open with Slidev",
+        "category": "Hossam Open with Slidev"
       },
       {
         "command": "openWithSlidev.present",
         "title": "Present to Tablets (발표자 화면 → 청중 화면 동기화)",
-        "category": "Slidev"
+        "category": "Hossam Open with Slidev"
       },
       {
         "command": "openWithSlidev.build",
         "title": "HTML (.html, 서버 없이 열리는 한 파일)",
-        "category": "Slidev"
+        "category": "Hossam Open with Slidev"
       },
       {
         "command": "openWithSlidev.export.pdf",
         "title": "PDF (.pdf)",
-        "category": "Slidev"
+        "category": "Hossam Open with Slidev"
       },
       {
         "command": "openWithSlidev.export.pdfPassword",
         "title": "PDF (.pdf, 비밀번호 설정)",
-        "category": "Slidev"
+        "category": "Hossam Open with Slidev"
       },
       {
         "command": "openWithSlidev.export.pptx",
         "title": "PowerPoint (.pptx)",
-        "category": "Slidev"
+        "category": "Hossam Open with Slidev"
       },
       {
         "command": "openWithSlidev.export.png",
         "title": "PNG (슬라이드별 이미지 폴더)",
-        "category": "Slidev"
+        "category": "Hossam Open with Slidev"
       },
       {
         "command": "openWithSlidev.export.md",
         "title": "Markdown (.md + 슬라이드 PNG)",
-        "category": "Slidev"
+        "category": "Hossam Open with Slidev"
       },
       {
         "command": "openWithSlidev.buildAll",
         "title": "HTML + PDF 일괄 빌드",
-        "category": "Slidev"
+        "category": "Hossam Open with Slidev"
       },
       {
         "command": "openWithSlidev.buildAllPassword",
         "title": "HTML + PDF(비밀번호 설정) 일괄 빌드",
-        "category": "Slidev"
+        "category": "Hossam Open with Slidev"
       },
       {
         "command": "openWithSlidev.downloadThemes",
         "title": "내장 테마 미리 내려받기",
-        "category": "Slidev"
+        "category": "Hossam Open with Slidev"
       },
       {
         "command": "openWithSlidev.connectAgents",
         "title": "AI 에이전트 연결 (Claude Code · Codex)",
-        "category": "Slidev"
+        "category": "Hossam Open with Slidev"
       }
     ],
     "mcpServerDefinitionProviders": [
       {
         "id": "openWithSlidev.mcp",
-        "label": "Open with Slidev"
+        "label": "Hossam Open with Slidev"
       }
     ],
     "submenus": [
@@ -180,7 +180,7 @@
       ]
     },
     "configuration": {
-      "title": "Open with Slidev",
+      "title": "Hossam Open with Slidev",
       "properties": {
         "openWithSlidev.previewIn": {
           "type": "string",

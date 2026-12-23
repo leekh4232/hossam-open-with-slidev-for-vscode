@@ -17,7 +17,7 @@ const set = ($: EngineInterface, part: Partial<View>) => update($, view, v => ({
 /** MCP 도구를 부르고 글을 돌려줌. 도구가 실패하면 그 안내문으로 던짐 */
 async function call($: EngineInterface, tool: string, args: Record<string, unknown>): Promise<string> {
   const server = await $.mcp.connect('slidev')
-  if (!server.isConnected) throw new Error(`Open with Slidev 서버에 연결하지 못했습니다: ${server.message}`)
+  if (!server.isConnected) throw new Error(`Hossam Open with Slidev 서버에 연결하지 못했습니다: ${server.message}`)
   const { content, isError } = await $.mcp.call(server.server, tool, args)
   const text = content.map(c => (c.type === 'text' ? c.text : '')).join('')
   if (isError) throw new Error(text)

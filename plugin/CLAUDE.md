@@ -1,4 +1,4 @@
-# Open with Slidev 플러그인 작업 지침
+# Hossam Open with Slidev 플러그인 작업 지침
 
 Claude Code와 Codex 플러그인 폴더. 두 플러그인이 이 폴더를 함께 씀. npm 의존성 없이 순수 Node로 동작함. 저장소 전체 지침은 루트의 `CLAUDE.md`를 따름
 

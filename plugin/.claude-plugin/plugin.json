@@ -1,7 +1,7 @@
 {
   "name": "open-with-slidev-for-claude",
-  "displayName": "Open with Slidev for Claude",
-  "version": "0.2.0",
+  "displayName": "Hossam Open with Slidev for Claude",
+  "version": "0.3.0",
   "description": "마크다운 슬라이드(Slidev)를 Claude Code 안에서 미리 보고 HTML · PDF · PPTX · PNG로 내보냄",
   "author": {
     "name": "leekh"

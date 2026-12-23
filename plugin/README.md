@@ -1,4 +1,4 @@
-# Open with Slidev 플러그인 (Claude Code · Codex)
+# Hossam Open with Slidev 플러그인 (Claude Code · Codex)
 
 Claude Code와 Codex에서 마크다운 파일을 [Slidev](https://sli.dev) 슬라이드로 띄우고 HTML · PDF · PPTX · PNG로 내보내는 플러그인입니다. VS Code 없이 동작합니다. VS Code 확장은 [저장소 첫 화면](https://github.com/leekh4232/open-with-slidev)에서 안내합니다.
 
@@ -86,7 +86,7 @@ codex plugin add open-with-slidev-for-codex@open-with-slidev
 
 ## 플러그인 없이 쓸 때와의 차이
 
-| 이럴 때 | 플러그인 없이 | Open with Slidev |
+| 이럴 때 | 플러그인 없이 | Hossam Open with Slidev |
 |:--|:--|:--|
 | 월간 보고서를 메일로 보낼 때 | 파일 38개가 든 폴더가 생기고, 웹 서버가 있어야 열립니다 | HTML 파일 1개만 첨부하면 더블클릭으로 열립니다 |
 | 발표 직전에 디자인을 바꿀 때 | 새 테마를 따로 설치해야 슬라이드가 열립니다 | 내장 테마 32종은 이름만 바꾸면 알아서 받습니다 |
