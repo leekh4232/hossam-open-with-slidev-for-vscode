@@ -4,7 +4,7 @@ VS Code 확장 「Hossam Open with Slidev for VSCode」의 저장소임. 구조�
 
 ## 공통 코드
 
-`plugin/server/`의 사본이 별도 저장소 https://github.com/leekh4232/hossam-open-with-slidev-for-ai 의 `plugin/server/`에도 있음. 한쪽을 고치면 다른 쪽도 확인함
+`plugin/server/`의 사본이 별도 저장소 https://github.com/leekh4232/hossam-open-with-slidev-for-ai 의 `plugin/server/`에도 있음. 한쪽을 고치면 다른 쪽도 확인함. AI 연결(MCP) 기능은 그 저장소에만 두고 이 확장에는 넣지 않음
 
 ## 수정사항 문서 반영
 

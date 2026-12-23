@@ -7,8 +7,7 @@
 //       내장 테마(plugin/server/themes.json): 프런트매터 theme 이름이나 defaultTheme 설정이 목록에 있으면 캐시 폴더에 npm 으로 내려받아 --theme 절대 경로로 넘긴다.
 //       프런트매터 theme 가 경로(./hossam 등)면 손대지 않고 Slidev 가 그대로 읽는다.
 //       서버가 응답하면 설정에 따라 외부 브라우저(--open) 또는 VS Code Simple Browser 에 띄우고, 발표자 모드도 열 수 있다.
-//       md 파일 하나가 서버 하나, 포트 하나를 쓴다: 다른 파일을 열면 다음 빈 포트에 따로 띄우고, 같은 파일은 띄워 둔 서버를 다시 쓴다 (onRerun 설정대로).
-//       AI 에이전트는 MCP 서버(mcp.js)로 같은 기능을 쓴다: mcp.js 가 창마다 띄운 로컬 HTTP(아래 「AI 에이전트」)로 미리보기를 맡긴다. 설정 목록은 package.json 의 contributes.configuration.
+//       md 파일 하나가 서버 하나, 포트 하나를 쓴다: 다른 파일을 열면 다음 빈 포트에 따로 띄우고, 같은 파일은 띄워 둔 서버를 다시 쓴다 (onRerun 설정대로). 설정 목록은 package.json 의 contributes.configuration.
 const path = require('path')
 const fs = require('fs')
 const net = require('net')
@@ -17,6 +16,7 @@ const os = require('os')
 const crypto = require('crypto')
 const { exec, spawn } = require('child_process')
 const { registerFeedback } = require('./feedback-panel.js')
+const { removeOldMcp } = require('./mcp-cleanup.js')
 
 // 내장 테마 카탈로그 (plugin/server/themes.json): 공식 갤러리 + 추천. 이름만으로 쓸 수 있고, 처음 쓸 때 캐시 폴더에 npm 으로 내려받는다.
 const SHARED = path.join(__dirname, 'plugin', 'server')   // 별도 저장소 hossam-open-with-slidev-for-ai 에도 사본이 있는 코드
@@ -339,7 +339,7 @@ function qrSvg(text, pkgDirs) {
 
 // ---------- 익스텐션 ----------
 const sessions = new Map()   // 파일 경로 → { terminal, port, url }
-const starting = new Map()   // 아직 시작하는 중인 파일 경로 → launch 의 Promise (Slidev 내려받기 ~ 서버 응답 전). 그동안 같은 파일을 다시 열면 새로 띄우지 않는다
+const starting = new Set()   // 아직 시작하는 중인 파일 경로 (Slidev 내려받기 ~ 서버 응답 전). 그동안 같은 파일을 다시 열면 새로 띄우지 않는다
 const reserved = new Map()   // 시작하는 중인 파일 경로 → 쓰기로 한 포트 (서버가 떠서 실제로 쓰기 전까지 다른 파일이 고르지 않게)
 const notified = new Set()   // 프런트매터 테마 경고를 띄운 이름 ("theme:<이름>")
 const DEFAULT_COMMAND = 'node "${slidev}" "${file}"'
@@ -524,34 +524,26 @@ function activate(context) {
     return { file, root, customCommand }
   }
 
-  /** 오류를 알림으로 보여 주고 { error } 를 돌려준다 (AI 에이전트에게도 같은 문장이 간다) */
-  const fail = error => { vscode.window.showErrorMessage(`Hossam Open with Slidev: ${error}`); return { error } }
-  /** opts.present: 태블릿 발표로 띄울 때 true (--remote 로 띄우고 접속 주소·QR 패널을 연다).
-   *  opts.agent: AI 에이전트가 부를 때 true. 떠 있는 서버는 화면을 건드리지 않고 주소만 돌려주고, 사용자에게 묻고 기다리는 대신 오류로 끝낸다.
-   *  opts.restart: 떠 있어도 다시 띄운다. 돌려주는 값: { url, port } · { error } · undefined(취소했거나 대상이 아님) */
-  const open = async (uri, opts = {}) => {
+  const fail = error => { vscode.window.showErrorMessage(`Hossam Open with Slidev: ${error}`) }
+  /** present: 태블릿 발표로 띄울 때 true (--remote 로 띄우고 접속 주소·QR 패널을 연다) */
+  const open = async (uri, present = false) => {
     const t = await prepare(uri)
     if (!t) return
     const { file, root, customCommand } = t
     // 같은 파일을 아직 시작하는 중이면(Slidev 내려받기, 서버 대기) 새로 띄우지 않고 터미널만 보여 준다 — 다시 클릭할 때마다 처음부터 시작하거나 둘이 겹치지 않게.
     if (starting.has(file)) {
-      if (opts.agent) return starting.get(file)
       sessions.get(file)?.terminal.show(cfg().get('previewIn') === 'vscode')
       vscode.window.showInformationMessage(`Hossam Open with Slidev: ${path.basename(file)} 를 아직 시작하는 중입니다. 기다리거나 알림에서 취소하세요.`)
       return
     }
-    // 에이전트가 다시 띄우면 태블릿 발표는 태블릿 발표로 이어 간다
-    const running = opts.agent ? sessions.get(file) : null
-    let remote = running?.remote || null
-    if (opts.present) {
+    let remote = null
+    if (present) {
       remote = (cfg().get('presenterPassword') || '').trim() || randomPassword()
       if (!validPassword(remote)) return fail('openWithSlidev.presenterPassword 에는 영문·숫자·-·_ 만 쓸 수 있습니다 (64자 이하).')
     }
-    // 에이전트가 다시 띄울 때는 열려 있는 브라우저 탭이 같은 포트로 다시 이어지므로 새로 열지 않는다
-    const previewIn = remote || running ? 'none' : cfg().get('previewIn', 'browser')
-    const job = launch(file, root, previewIn, customCommand, remote, opts)
-    starting.set(file, job)
-    try { return await job } finally { starting.delete(file); reserved.delete(file) }
+    const previewIn = remote ? 'none' : cfg().get('previewIn', 'browser')
+    starting.add(file)
+    try { await launch(file, root, previewIn, customCommand, remote) } finally { starting.delete(file); reserved.delete(file) }
   }
 
   /** 태블릿 발표 접속 안내 패널: 청중 주소와 발표자 주소를 QR 코드와 함께 보여 준다. 다시 부르면 같은 패널을 새 내용으로 바꾼다. */
@@ -613,7 +605,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
   }
 
   /** 파일 하나를 Slidev 로 띄운다 (open 에서 검사가 끝난 뒤). */
-  const launch = async (file, root, previewIn, customCommand, remote, { agent = false, restart = false } = {}) => {
+  const launch = async (file, root, previewIn, customCommand, remote) => {
     const c = cfg()
     const existing = sessions.get(file)
     if (existing && existing.terminal.exitStatus === undefined) {
@@ -621,14 +613,12 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
       // 죽어 있으면(이전 실행이 실패해 셸만 남은 경우) 그 터미널을 닫고 아래에서 새로 띄운다 — 재실행이 막히지 않게.
       const alive = (await waitForServer(existing.url, 1500)) === true
       // 태블릿 발표와 일반 열기는 서버 옵션(--remote)이 달라 이어 쓰지 않고 다시 띄운다
-      const running = { url: existing.url, port: existing.port }
-      if (alive && agent && !restart) return running
-      if (alive && !restart && c.get('onRerun', 'focus') !== 'restart' && Boolean(existing.remote) === Boolean(remote)) {
+      if (alive && c.get('onRerun', 'focus') !== 'restart' && Boolean(existing.remote) === Boolean(remote)) {
         existing.terminal.show(previewIn === 'vscode')
-        if (remote) { showPresentPanel(file, existing.port, existing.remote, existing.pkgDirs); return running }
+        if (remote) return showPresentPanel(file, existing.port, existing.remote, existing.pkgDirs)
         if (previewIn === 'vscode') await vscode.commands.executeCommand('simpleBrowser.show', existing.url, { viewColumn: vscode.ViewColumn.Beside, preserveFocus: false })
         else vscode.env.openExternal(vscode.Uri.parse(existing.url))   // 브라우저 탭을 닫았어도 다시 볼 수 있게
-        return running
+        return
       }
       existing.terminal.dispose(); sessions.delete(file)
     }
@@ -639,7 +629,6 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     const template = customCommand ? c.get('command').trim() : DEFAULT_COMMAND
     let bin = '', pkg = null
     if (!customCommand || template.includes('${slidev}')) {
-      if (agent && !localSlidevPkg(root) && !(await detectGlobalSlidev(c.get('slidevPath')))) return fail(`Slidev 가 설치돼 있지 않습니다. 설치: ${installCmd}`)
       pkg = await ensureSlidev(root)
       if (!pkg) return
       bin = slidevBin(pkg)
@@ -668,8 +657,6 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     const pathHint = /^(hossam|jussam)$/.test(themeMissing)
       ? ` hossam 테마는 github.com/leekh4232/slidev-themes 를 받은 뒤 theme: ./slidev-themes/hossam 처럼 경로로 적으세요.`
       : ' 내장 테마 이름(seriph, terminal …)을 쓰면 바로 됩니다.'
-    // Slidev 가 터미널에서 설치 여부를 묻고 기다리므로 에이전트에게는 바로 알린다
-    if (agent && themeMissing) return fail(`프런트매터의 theme '${themeMissing}' 가 프로젝트에 설치돼 있지 않고 내장 목록에도 없습니다.${pathHint}`)
     if (themeMissing && !notified.has(`theme:${themeMissing}`)) {
       notified.add(`theme:${themeMissing}`)
       vscode.window.showWarningMessage(`Hossam Open with Slidev: 프런트매터의 theme '${themeMissing}' 가 프로젝트에 설치돼 있지 않고 내장 목록에도 없습니다. Slidev 가 터미널에서 npm 설치 여부를 묻고, npm 에 그 패키지가 없으면 실패합니다.${pathHint}`)
@@ -678,11 +665,11 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     const terminal = vscode.window.createTerminal({ name: `Slidev: ${path.basename(file)} :${port}`, cwd: root })
     sessions.set(file, { terminal, port, url, remote, pkgDirs })
     if (c.get('stopOnClose', true)) keepTab()
-    terminal.show(agent || previewIn === 'vscode')   // 에이전트가 띄울 때는 포커스를 빼앗지 않는다
+    terminal.show(previewIn === 'vscode')
     // 터미널에는 실행기(launch.js) 한 줄만 보낸다. 실행기가 색이 입혀진 영어 배너(파일·루트·포트·테마·명령)를 찍고 같은 터미널에서 Slidev 명령을 돌린다.
     // 인자는 base64url JSON 이라 셸(bash·zsh·PowerShell·cmd)마다 다른 따옴표 규칙을 타지 않는다. 서버가 뜬 뒤에는 아무것도 보내지 않는다 (Slidev 가 키 입력을 단축키로 받는다).
     const full = `${command} ${flags.join(' ')}`
-    const info = { file: rel, root, port, busy, url, theme: themeLabel, preview: remote ? 'tablets (--remote)' : previewIn === 'browser' ? 'browser (--open)' : previewIn === 'vscode' ? 'VS Code Simple Browser' : 'tab already open', command: full }
+    const info = { file: rel, root, port, busy, url, theme: themeLabel, preview: remote ? 'tablets (--remote)' : previewIn === 'browser' ? 'browser (--open)' : 'VS Code Simple Browser', command: full }
     const host = remote && lanAddresses()[0]
     if (host) info.present = presentUrls(host, port, remote)
     const token = Buffer.from(JSON.stringify(info), 'utf8').toString('base64url')
@@ -712,10 +699,9 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     }
     if (up === 'cancelled') { terminal.dispose(); if (sessions.get(file)?.terminal === terminal) sessions.delete(file); return }
     if (!up) return fail(`${url} 이 5분 안에 응답하지 않습니다. 터미널 출력을 확인하세요.`)
-    if (remote) { showPresentPanel(file, port, remote, pkgDirs); return { url, port } }
+    if (remote) return showPresentPanel(file, port, remote, pkgDirs)
     if (previewIn === 'vscode') await vscode.commands.executeCommand('simpleBrowser.show', url, { viewColumn: vscode.ViewColumn.Beside, preserveFocus: false })
-    if (c.get('openPresenter', false) && previewIn !== 'none') vscode.env.openExternal(vscode.Uri.parse(url + 'presenter/'))
-    return { url, port }
+    if (c.get('openPresenter', false)) vscode.env.openExternal(vscode.Uri.parse(url + 'presenter/'))
   }
 
   /** 자식 프로세스로 command 를 돌린다. 출력은 출력 창에, 경과 시간은 알림에 보여 주고 취소할 수 있다 (터미널과 달리 끝난 것을 안다).
@@ -910,7 +896,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     return forEachSelected((u, opts) => fn(u, { ...opts, password }))(uri, uris)
   }
   /** vscode://leekh.open-with-slidev/build?file=<절대 경로>[&file=…][&format=html|pdf|all][&password[=…]]
-   *  스크립트·AI 에이전트가 VS Code 밖에서 빌드를 맡길 때 쓴다. format 기본값은 all(HTML + PDF). password=<값>은 그 비밀번호로,
+   *  스크립트가 VS Code 밖에서 빌드를 맡길 때 쓴다. format 기본값은 all(HTML + PDF). password=<값>은 그 비밀번호로,
    *  값 없는 password 는 (비밀번호 설정) 명령처럼 pdfPassword 설정 또는 입력 창으로 PDF 를 암호화한다.
    *  외부 웹 페이지도 이 링크를 열 수 있으므로 VS Code 에 열린 작업 폴더 안의 .md 만 받는다. 여러 파일은 차례로 빌드한다. */
   const LINK_BUILDS = { html: buildHtml, pdf: (u, o) => exportAs(u, 'pdf', o), all: buildBoth }
@@ -938,7 +924,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     },
   }))
   context.subscriptions.push(vscode.commands.registerCommand('openWithSlidev.open', uri => open(uri)))
-  context.subscriptions.push(vscode.commands.registerCommand('openWithSlidev.present', uri => open(uri, { present: true })))
+  context.subscriptions.push(vscode.commands.registerCommand('openWithSlidev.present', uri => open(uri, true)))
   context.subscriptions.push(vscode.commands.registerCommand('openWithSlidev.build', forEachSelected(buildHtml)))
   for (const format of Object.keys(EXPORTS)) context.subscriptions.push(vscode.commands.registerCommand(`openWithSlidev.export.${format}`, forEachSelected((uri, opts) => exportAs(uri, format, opts))))
   context.subscriptions.push(vscode.commands.registerCommand('openWithSlidev.buildAll', forEachSelected(buildBoth)))
@@ -947,7 +933,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
   context.subscriptions.push(vscode.window.onDidCloseTerminal(t => {
     for (const [k, v] of sessions) if (v.terminal === t) sessions.delete(k)
   }))
-  // 문서(onDidCloseTextDocument)가 아니라 편집기 탭을 본다: AI 에이전트가 탭 없이 문서를 열고 닫을 때 서버가 꺼지지 않게
+  // 문서(onDidCloseTextDocument)가 아니라 편집기 탭을 본다: 다른 확장이 탭 없이 문서를 열고 닫을 때 서버가 꺼지지 않게
   context.subscriptions.push(vscode.window.tabGroups.onDidChangeTabs(e => {
     if (!cfg().get('stopOnClose', true)) return
     keepTab()
@@ -958,104 +944,15 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     }
   }))
 
-  // ---------- AI 에이전트 (Claude Code · Copilot · Codex …) ----------
-  // 에이전트가 실행하는 MCP 서버(mcp.js)는 VS Code 밖의 프로세스라, 창마다 로컬 HTTP 를 하나 띄워 미리보기(open · list · stop)를 맡긴다.
-  // 접속 정보는 확장 저장소의 windows/<pid>.json 에 두고(소유자만 읽기), 그 안의 token 을 아는 요청만 받는다.
-  const storageDir = context.globalStorageUri.fsPath
-  const agentActions = {
-    list: () => ({ sessions: [...sessions].map(([file, s]) => ({ file, url: s.url, port: s.port, ready: !starting.has(file), tablets: Boolean(s.remote) })) }),
-    stop: ({ file }) => {
-      const s = sessions.get(file)
-      if (!s) return { error: `띄워 둔 미리보기가 없습니다: ${file}` }
-      s.terminal.dispose(); sessions.delete(file)
-      return { stopped: file, port: s.port }
-    },
-    open: async ({ file, restart }) => (await open(vscode.Uri.file(file), { agent: true, restart })) || { error: '미리보기를 띄우지 않았습니다. 사용자가 취소했거나, 파일이 openWithSlidev.filePatterns 설정에 맞지 않습니다.' },
-  }
-  const token = crypto.randomBytes(24).toString('hex')
-  const windowFile = path.join(storageDir, 'windows', `${process.pid}.json`)
-  const server = http.createServer((req, res) => {
-    if (req.method !== 'POST' || req.headers.authorization !== `Bearer ${token}`) { res.writeHead(403).end(); return }
-    let body = ''
-    req.setEncoding('utf8').on('data', d => { body += d }).on('end', async () => {
-      let result
-      try {
-        const q = JSON.parse(body)
-        if (q.file) q.file = vscode.Uri.file(q.file).fsPath   // 세션의 키와 같은 꼴로 (윈도우의 드라이브 글자)
-        result = await agentActions[q.action](q)
-      } catch (e) { result = { error: e.message } }
-      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(result))
-    })
-  })
-  /** 이 창의 접속 정보를 쓴다. 창에 포커스가 올 때마다 다시 써서, 수정 시각이 가장 늦은 파일이 마지막에 쓴 창이 된다. */
-  const writeWindow = () => {
-    const folders = (vscode.workspace.workspaceFolders || []).map(f => f.uri.fsPath)
-    fs.writeFileSync(windowFile, JSON.stringify({ port: server.address().port, token, folders }), { mode: 0o600 })
-  }
-  // 에이전트 설정에는 버전이 바뀌어도 그대로인 경로를 적어야 해서, 확장 저장소에 지금 버전의 mcp.js 를 부르는 파일을 둔다
-  const mcpEntry = path.join(storageDir, 'mcp.js')
-  fs.mkdirSync(path.dirname(windowFile), { recursive: true })
-  fs.writeFileSync(mcpEntry, `// Hossam Open with Slidev 확장이 켜질 때마다 다시 쓴다\nrequire(${JSON.stringify(path.join(context.extensionPath, 'mcp.js'))}).start(__dirname)\n`)
-  server.on('error', e => out.appendLine(`[Hossam Open with Slidev] AI 에이전트 연결을 열지 못했습니다: ${e.message}`))
-  server.listen(0, '127.0.0.1', () => {
-    writeWindow()
-    context.subscriptions.push(
-      vscode.window.onDidChangeWindowState(w => { if (w.focused) writeWindow() }),
-      vscode.workspace.onDidChangeWorkspaceFolders(writeWindow),
-    )
-  })
-  context.subscriptions.push({ dispose: () => { server.close(); fs.rmSync(windowFile, { force: true }) } })
-
-  const MCP_NAME = 'hossam-open-with-slidev'
-  const OLD_MCP_NAME = 'open-with-slidev'   // 0.15 까지 등록하던 이름
-  // Copilot 등 VS Code 안의 에이전트: MCP 서버를 확장이 직접 알려 준다 (VS Code 1.101+)
-  if (vscode.lm?.registerMcpServerDefinitionProvider) {
-    context.subscriptions.push(vscode.lm.registerMcpServerDefinitionProvider('openWithSlidev.mcp', {
-      provideMcpServerDefinitions: () => [new vscode.McpStdioServerDefinition(MCP_NAME, 'node', [mcpEntry], {}, context.extension.packageJSON.version)],
-    }))
-  }
-  // 자기 설정 파일을 쓰는 에이전트: 그 명령줄로 사용자 전역에 등록한다. Claude Code 는 PATH 에 없어도 그 확장에 든 실행 파일을 쓴다.
+  // 0.17 까지 Claude Code 와 Codex 에 넣던 연결을 치우고, 실제로 지웠을 때만 한 번 알린다
   const claudeExt = vscode.extensions.getExtension('anthropic.claude-code')
-  const AGENTS = [
-    { name: 'Claude Code', scope: '--scope user', bins: ['claude', claudeExt && path.join(claudeExt.extensionPath, 'resources', 'native-binary', process.platform === 'win32' ? 'claude.exe' : 'claude')] },
-    { name: 'Codex', scope: '', bins: ['codex'] },
-  ]
-  /** 그 이름의 등록이 이 확장이 넣은 것인지 (mcpEntry 를 실행하는지) */
-  const isOurs = async (bin, name) => (await shellOut(`"${bin}" mcp get ${name}`)).includes(mcpEntry)
-  /** 이 컴퓨터에 있는 에이전트와 연결 여부: [{ name, bin, scope, connected }] */
-  const findAgents = async () => (await Promise.all(AGENTS.map(async a => {
-    for (const bin of a.bins.filter(Boolean)) {
-      if (!(await shellOut(`"${bin}" --version`))) continue
-      return { ...a, bin, connected: await isOurs(bin, MCP_NAME) }
-    }
-  }))).filter(Boolean)
-  const connectAgents = async agents => {
-    const done = [], failed = []
-    for (const a of agents) {
-      await shellOut(`"${a.bin}" mcp remove ${a.scope} ${MCP_NAME}`)   // 다른 경로로 등록된 것이 있으면 바꾼다
-      await shellOut(`"${a.bin}" mcp add ${a.scope} ${MCP_NAME} -- node "${mcpEntry}"`)
-      const ok = await isOurs(a.bin, MCP_NAME)
-      if (ok && await isOurs(a.bin, OLD_MCP_NAME)) await shellOut(`"${a.bin}" mcp remove ${a.scope} ${OLD_MCP_NAME}`)
-      ;(ok ? done : failed).push(a.name)
-    }
-    if (done.length) vscode.window.showInformationMessage(`Hossam Open with Slidev: ${done.join(' · ')} 에 연결했습니다. 새로 시작하는 대화부터 슬라이드 작업에 이 확장을 씁니다.`)
-    if (failed.length) vscode.window.showErrorMessage(`Hossam Open with Slidev: ${failed.join(' · ')} 에 연결하지 못했습니다. MCP 서버를 직접 등록하세요: node "${mcpEntry}"`)
-  }
-  context.subscriptions.push(vscode.commands.registerCommand('openWithSlidev.connectAgents', async () => {
-    const agents = await findAgents()
-    if (!agents.length) { vscode.window.showInformationMessage(`Hossam Open with Slidev: Claude Code 와 Codex 를 찾지 못했습니다. Copilot 은 따로 연결하지 않아도 됩니다. 다른 에이전트에는 이 명령을 MCP 서버로 등록하세요: node "${mcpEntry}"`); return }
-    return connectAgents(agents)
-  }))
-  // 다른 프로그램의 설정을 바꾸는 일이라 처음 한 번만 묻고, 고른 때에만 등록한다
-  if (!context.globalState.get('agentsAsked')) {
-    findAgents().then(async found => {
-      const agents = found.filter(a => !a.connected)
-      if (!agents.length) return
-      context.globalState.update('agentsAsked', true)
-      const pick = await vscode.window.showInformationMessage(`Hossam Open with Slidev: ${agents.map(a => a.name).join(' · ')} 가 Slidev 슬라이드를 만들 때 이 확장으로 미리보기와 빌드를 하게 연결할까요?`, '연결', '나중에')
-      if (pick === '연결') return connectAgents(agents)
-    })
-  }
+  const claudeBin = claudeExt && path.join(claudeExt.extensionPath, 'resources', 'native-binary', process.platform === 'win32' ? 'claude.exe' : 'claude')
+  removeOldMcp(context.globalStorageUri.fsPath, claudeBin).then(async removed => {
+    if (!removed || context.globalState.get('aiMovedNotified')) return
+    context.globalState.update('aiMovedNotified', true)
+    const pick = await vscode.window.showInformationMessage('Hossam Open with Slidev: AI 기능을 별도 제품 Hossam Open with Slidev for AI 로 옮겨, Claude Code · Codex 에 등록했던 이 확장의 연결을 지웠습니다. AI 로 슬라이드를 만들려면 AI 버전을 따로 설치하세요.', 'AI 버전 소개 보기')
+    if (pick) vscode.env.openExternal(vscode.Uri.parse('https://leekh4232.github.io/hossam-open-with-slidev-for-ai/'))
+  }).catch(e => out.appendLine(`[Hossam Open with Slidev] 이전 AI 연결을 정리하지 못했습니다. 다음에 켤 때 다시 합니다: ${e.message}`))
 }
 
 function deactivate() { for (const s of sessions.values()) s.terminal.dispose(); sessions.clear() }

@@ -1,4 +1,4 @@
-// Hossam Open with Slidev — 명령줄 빌드. 확장의 Build with Slidev 를 VS Code 없이 돌린다 (스크립트 · AI 에이전트용).
+// Hossam Open with Slidev — 명령줄 빌드. 확장의 Build with Slidev 를 VS Code 없이 돌린다 (스크립트용).
 //   node cli.js build slides.md                       HTML 한 파일 + PDF
 //   node cli.js build a.md b.md --format pdf --password=1234
 // 확장과 같은 Slidev(프로젝트 → 전역) · 테마 캐시 · plugin/server 의 build-html.js · encrypt.js 를 쓰므로 결과 파일은 우클릭 빌드와 같다.

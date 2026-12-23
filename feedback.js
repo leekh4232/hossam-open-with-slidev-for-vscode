@@ -404,4 +404,4 @@ async function send(account, job, drafts, draft, about, { onCode, onPost }) {
   }
 }
 
-module.exports = { ISSUES_PAGE, REVOKE_PAGE, TITLE_MAX, FeedbackError, MaybeRegistered, Cancelled, Unreachable, Unauthorized, Job, Account, DraftFile, emptyDraft, aboutText, transport, send }
+module.exports = { ISSUES_PAGE, REVOKE_PAGE, TITLE_MAX, FeedbackError, MaybeRegistered, Cancelled, Unreachable, Unauthorized, Job, Account, DraftFile, emptyDraft, aboutText, transport, send, withLock }
