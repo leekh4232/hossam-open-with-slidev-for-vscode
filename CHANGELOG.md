@@ -4,6 +4,11 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
+## [0.16.3] - 2026-12-23
+
+### 변경
+- GitHub 저장소 이름이 바뀌어 주소가 https://github.com/leekh4232/hossam-open-with-slidev-for-vscode 가 되었습니다. 이전 주소는 새 주소로 이어집니다.
+
 ## [0.16.2] - 2026-12-23
 
 ### 변경

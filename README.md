@@ -2,7 +2,7 @@
 
 [![Marketplace](https://vsmarketplacebadges.dev/version-short/leekh.open-with-slidev.svg?label=Marketplace&color=0066b8)](https://marketplace.visualstudio.com/items?itemName=leekh.open-with-slidev)
 [![Installs](https://vsmarketplacebadges.dev/installs-short/leekh.open-with-slidev.svg?color=0066b8)](https://marketplace.visualstudio.com/items?itemName=leekh.open-with-slidev)
-[![Release](https://img.shields.io/github/v/release/leekh4232/open-with-slidev?label=release&color=7c5cff)](https://github.com/leekh4232/open-with-slidev/releases)
+[![Release](https://img.shields.io/github/v/release/leekh4232/hossam-open-with-slidev-for-vscode?label=release&color=7c5cff)](https://github.com/leekh4232/hossam-open-with-slidev-for-vscode/releases)
 ![VS Code ^1.80](https://img.shields.io/badge/VS%20Code-%5E1.80-007ACC)
 ![Node.js ≥ 18](https://img.shields.io/badge/Node.js-%E2%89%A5%2018-339933)
 [![Slidev themes 32](https://img.shields.io/badge/Slidev-themes%2032-2b90b6)](https://sli.dev)
@@ -13,8 +13,8 @@
 | 쓰는 프로그램 | 설치할 것 | 안내 |
 |:--|:--|:--|
 | VS Code | 확장 `leekh.open-with-slidev` | 이 문서 |
-| Claude Code | 플러그인 `open-with-slidev-for-claude` | [플러그인 안내](https://github.com/leekh4232/open-with-slidev/blob/main/plugin/README.md) |
-| Codex | 플러그인 `open-with-slidev-for-codex` | [플러그인 안내](https://github.com/leekh4232/open-with-slidev/blob/main/plugin/README.md) |
+| Claude Code | 플러그인 `open-with-slidev-for-claude` | [플러그인 안내](https://github.com/leekh4232/hossam-open-with-slidev-for-vscode/blob/main/plugin/README.md) |
+| Codex | 플러그인 `open-with-slidev-for-codex` | [플러그인 안내](https://github.com/leekh4232/hossam-open-with-slidev-for-vscode/blob/main/plugin/README.md) |
 
 아래는 VS Code 확장 설명입니다. 두 플러그인은 VS Code 없이 동작합니다. 확장의 AI 에이전트 연결과 플러그인을 함께 켜면 같은 도구가 두 벌 보이므로 한쪽만 쓰세요.
 
@@ -36,7 +36,7 @@ Claude Code, GitHub Copilot, Codex에 말로 요청하면 AI가 슬라이드를 
 | AI 프로그램 | 연결 |
 |:--|:--|
 | GitHub Copilot | VS Code 확장을 설치하면 자동으로 연결됨 (VS Code 1.101 이상) |
-| Claude Code · Codex | VS Code 확장에서 한 번 연결하거나, VS Code 없이 [플러그인](https://github.com/leekh4232/open-with-slidev/blob/main/plugin/README.md)을 설치함 |
+| Claude Code · Codex | VS Code 확장에서 한 번 연결하거나, VS Code 없이 [플러그인](https://github.com/leekh4232/hossam-open-with-slidev-for-vscode/blob/main/plugin/README.md)을 설치함 |
 
 자세한 방법은 [AI 에이전트](#ai-에이전트)와 [명령줄로 빌드](#명령줄로-빌드)에 있습니다.
 
@@ -400,7 +400,7 @@ sidebar: true      # 생략하면 켬
 
 ## 설치
 
-Marketplace에서 "Hossam Open with Slidev for VSCode"를 검색해 설치하거나, [Releases](https://github.com/leekh4232/open-with-slidev/releases)에서 `.vsix`를 받아 설치합니다.
+Marketplace에서 "Hossam Open with Slidev for VSCode"를 검색해 설치하거나, [Releases](https://github.com/leekh4232/hossam-open-with-slidev-for-vscode/releases)에서 `.vsix`를 받아 설치합니다.
 
 새 버전은 VS Code의 확장 자동 업데이트(설정 `extensions.autoUpdate`, 기본 켜짐)로 설치됩니다. 이 설정이 꺼져 있으면 확장이 처음 켜질 때 한 번만 켜기를 권하는 알림을 띄웁니다.
 

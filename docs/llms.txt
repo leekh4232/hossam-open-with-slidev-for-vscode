@@ -15,8 +15,8 @@
 ## 제품
 
 - VS Code 확장 `leekh.open-with-slidev`: 우클릭 메뉴, 태블릿 발표, 명령줄. 설치는 `code --install-extension leekh.open-with-slidev`
-- Claude Code 플러그인 `open-with-slidev-for-claude`: VS Code 없이 동작. 대화창에 `/plugin marketplace add https://github.com/leekh4232/open-with-slidev`, `/plugin install open-with-slidev-for-claude@open-with-slidev`를 차례로 입력. `/slidev-panel`로 버튼 패널을 연다
-- Codex 플러그인 `open-with-slidev-for-codex`: VS Code 없이 동작. 터미널에서 `codex plugin marketplace add https://github.com/leekh4232/open-with-slidev`, `codex plugin add open-with-slidev-for-codex@open-with-slidev`를 차례로 실행
+- Claude Code 플러그인 `open-with-slidev-for-claude`: VS Code 없이 동작. 대화창에 `/plugin marketplace add https://github.com/leekh4232/hossam-open-with-slidev-for-vscode`, `/plugin install open-with-slidev-for-claude@open-with-slidev`를 차례로 입력. `/slidev-panel`로 버튼 패널을 연다
+- Codex 플러그인 `open-with-slidev-for-codex`: VS Code 없이 동작. 터미널에서 `codex plugin marketplace add https://github.com/leekh4232/hossam-open-with-slidev-for-vscode`, `codex plugin add open-with-slidev-for-codex@open-with-slidev`를 차례로 실행
 - 셋 다 같은 MCP 도구(`slidev_open` · `slidev_list` · `slidev_stop` · `slidev_build` · `slidev_themes`)를 쓴다. 한 에이전트에는 확장 연결과 플러그인 중 하나만 켠다
 
 ## VS Code 확장
@@ -32,19 +32,19 @@
 - Build 하위 메뉴의 `HTML + PDF 일괄 빌드`는 `slides.html`과 `slides.pdf`를 차례로 만들고, `HTML + PDF(비밀번호 설정) 일괄 빌드`는 그 PDF에 비밀번호를 건다.
 - Build 하위 메뉴의 `PDF (.pdf, 비밀번호 설정)`은 비밀번호가 걸린 `slides.pdf`를 만든다. 이 메뉴와 `HTML + PDF(비밀번호 설정) 일괄 빌드`의 PDF 비밀번호는 설정 `openWithSlidev.pdfPassword`(기본 빈 값)에 값이 있으면 그 값을 쓰고, 비어 있으면 실행할 때 입력 창으로 받는다. PDF 암호화는 qpdf(qpdf-wasm, AES-256)로 하며 처음 한 번 전역 저장소에 받는다.
 - AI 에이전트(MCP 서버 `hossam-open-with-slidev`): 도구는 `slidev_open`(미리보기를 띄우고 주소 반환, `restart` 선택) · `slidev_list` · `slidev_stop` · `slidev_build`(html · pdf · pptx · png · md · all) · `slidev_themes`. GitHub Copilot은 VS Code 1.101 이상에서 자동으로 연결되고, Claude Code · Codex는 명령 `Hossam Open with Slidev for VSCode: AI 에이전트 연결 (Claude Code · Codex)`으로 한 번 등록한다. 미리보기 도구는 VS Code 창이 열려 있어야 한다. Slidev 작업에는 셸에서 `npx slidev`를 실행하지 말고 이 도구를 먼저 쓴다.
-- 빈 폴더에서 시작: 작업 지침 샘플([README 「빈 폴더에서 시작하기」](https://raw.githubusercontent.com/leekh4232/open-with-slidev/main/README.md))을 `CLAUDE.md`(Claude Code) 또는 `AGENTS.md`(Copilot · Codex)로 저장하면, 에이전트가 공개 저장소 slidev-themes의 테마를 고르게 하고(새로 만들기 포함) 로그인 없이 `themes/`에 설치한 뒤 작성 · 미리보기 · 검수를 진행한다.
+- 빈 폴더에서 시작: 작업 지침 샘플([README 「빈 폴더에서 시작하기」](https://raw.githubusercontent.com/leekh4232/hossam-open-with-slidev-for-vscode/main/README.md))을 `CLAUDE.md`(Claude Code) 또는 `AGENTS.md`(Copilot · Codex)로 저장하면, 에이전트가 공개 저장소 slidev-themes의 테마를 고르게 하고(새로 만들기 포함) 로그인 없이 `themes/`에 설치한 뒤 작성 · 미리보기 · 검수를 진행한다.
 - 링크로 빌드: `vscode://leekh.open-with-slidev/build?file=<md 절대 경로>[&format=html|pdf|all][&password=<비밀번호>]`를 열면 VS Code에 열린 작업 폴더 안의 md를 빌드한다. 스크립트 · AI 에이전트용
 - 명령줄 빌드(VS Code 없이): 확장 폴더의 `cli.js`를 Node.js로 실행한다. `node "$(ls -d ~/.vscode/extensions/leekh.open-with-slidev-*/cli.js | tail -1)" build <md 파일…>`은 Build 메뉴와 같은 파일을 md 옆에 만든다. 옵션은 `--format html|pdf|pptx|png|md|all`(기본 `all` = HTML + PDF) · `--password[=<비밀번호>]` · `--set <설정 이름>=<값>` · `--no-user-settings` · `--force`. 만든 파일 경로를 표준 출력에 찍고, 실패하면 `❌ 파일 이름: 무엇이 실패했는지: 원인`을 표준 오류에 찍고 종료 코드 1(명령을 잘못 쓰면 2, 중단하면 130). 스크립트 · AI 에이전트용
 
 ## Docs
 
-- [README (전체 설명 · 설정 · 동작 순서)](https://raw.githubusercontent.com/leekh4232/open-with-slidev/main/README.md): 사용법, 내장 테마 목록, 설정, 빌드 규칙
-- [플러그인 안내 (Claude Code · Codex)](https://raw.githubusercontent.com/leekh4232/open-with-slidev/main/plugin/README.md): 설치, 도구, 설정
+- [README (전체 설명 · 설정 · 동작 순서)](https://raw.githubusercontent.com/leekh4232/hossam-open-with-slidev-for-vscode/main/README.md): 사용법, 내장 테마 목록, 설정, 빌드 규칙
+- [플러그인 안내 (Claude Code · Codex)](https://raw.githubusercontent.com/leekh4232/hossam-open-with-slidev-for-vscode/main/plugin/README.md): 설치, 도구, 설정
 - [소개 페이지](https://open-with-slidev.hossam.kr/): 기능 요약
 
 ## Optional
 
-- [GitHub 저장소](https://github.com/leekh4232/open-with-slidev)
+- [GitHub 저장소](https://github.com/leekh4232/hossam-open-with-slidev-for-vscode)
 - [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=leekh.open-with-slidev)
 - [Slidev Themes · hossam](https://slidev-themes.hossam.kr/llms.txt): 경로로 지정해 쓰는 코딩 강의용 테마
 - [Slidev 공식 문서](https://sli.dev)

@@ -350,7 +350,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/leekh4232/open-with-slidev.git"
+    "url": "https://github.com/leekh4232/hossam-open-with-slidev-for-vscode.git"
   },
   "homepage": "https://open-with-slidev.hossam.kr/",
   "devDependencies": {

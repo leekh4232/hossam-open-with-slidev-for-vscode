@@ -1,6 +1,6 @@
 # Hossam Open with Slidev 플러그인 (Claude Code · Codex)
 
-Claude Code와 Codex에서 마크다운 파일을 [Slidev](https://sli.dev) 슬라이드로 띄우고 HTML · PDF · PPTX · PNG로 내보내는 플러그인입니다. VS Code 없이 동작합니다. VS Code 확장은 [저장소 첫 화면](https://github.com/leekh4232/open-with-slidev)에서 안내합니다.
+Claude Code와 Codex에서 마크다운 파일을 [Slidev](https://sli.dev) 슬라이드로 띄우고 HTML · PDF · PPTX · PNG로 내보내는 플러그인입니다. VS Code 없이 동작합니다. VS Code 확장은 [저장소 첫 화면](https://github.com/leekh4232/hossam-open-with-slidev-for-vscode)에서 안내합니다.
 
 ## AI로 쓰기
 
@@ -13,7 +13,7 @@ Claude Code와 Codex에 말로 요청하면 AI가 슬라이드를 쓰고, 미리
 
 ### AI와 소통하는 방식
 
-플러그인은 MCP(AI 프로그램에 도구를 알려 주는 표준 방식)로 이어집니다. AI가 [도구](#도구) 다섯 개 가운데 필요한 것을 부르면, 플러그인이 Slidev를 실행하고 미리보기 주소나 파일 경로를 돌려줍니다. 플러그인을 [설치](#설치)하면 Claude Code와 Codex에 바로 연결됩니다. GitHub Copilot에서는 [VS Code 확장](https://github.com/leekh4232/open-with-slidev#ai-에이전트)을 씁니다.
+플러그인은 MCP(AI 프로그램에 도구를 알려 주는 표준 방식)로 이어집니다. AI가 [도구](#도구) 다섯 개 가운데 필요한 것을 부르면, 플러그인이 Slidev를 실행하고 미리보기 주소나 파일 경로를 돌려줍니다. 플러그인을 [설치](#설치)하면 Claude Code와 Codex에 바로 연결됩니다. GitHub Copilot에서는 [VS Code 확장](https://github.com/leekh4232/hossam-open-with-slidev-for-vscode#ai-에이전트)을 씁니다.
 
 ### AI 사용량 비교
 
@@ -47,7 +47,7 @@ npm install -g playwright-chromium
 데스크톱 앱과 CLI에서 쓸 수 있습니다. 대화창에 아래 두 줄을 차례로 입력하면 GitHub 저장소에서 받아 설치합니다.
 
 ```
-/plugin marketplace add https://github.com/leekh4232/open-with-slidev
+/plugin marketplace add https://github.com/leekh4232/hossam-open-with-slidev-for-vscode
 /plugin install open-with-slidev-for-claude@open-with-slidev
 ```
 
@@ -56,7 +56,7 @@ npm install -g playwright-chromium
 터미널에서 아래 두 줄을 차례로 실행하고 Codex를 새로 시작합니다.
 
 ```sh
-codex plugin marketplace add https://github.com/leekh4232/open-with-slidev
+codex plugin marketplace add https://github.com/leekh4232/hossam-open-with-slidev-for-vscode
 codex plugin add open-with-slidev-for-codex@open-with-slidev
 ```
 
