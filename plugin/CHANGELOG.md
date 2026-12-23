@@ -1,5 +1,11 @@
 # 변경 기록
 
+## [0.3.0] - 2026-12-23
+
+### 변경
+
+- 보이는 이름을 `Hossam Open with Slidev for Claude`와 `Hossam Open with Slidev for Codex`로 바꿈. 설치용 이름과 도구 이름은 그대로임
+
 ## [0.2.0] - 2026-12-13
 
 ### 추가

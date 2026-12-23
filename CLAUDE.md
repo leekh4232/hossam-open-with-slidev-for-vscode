@@ -1,4 +1,4 @@
-# Open with Slidev 작업 지침
+# Hossam Open with Slidev 작업 지침
 
 마크다운 덱을 Slidev로 띄우고 내보내는 세 제품의 저장소입니다. 빌드 도구 없이 순수 JavaScript로 동작합니다.
 
@@ -60,7 +60,7 @@ code --install-extension open-with-slidev-local.vsix --force
 - 설치 뒤 VS Code에서 **Developer: Reload Window**를 실행해야 새 버전이 적용됩니다.
 - `.vsix`는 `.gitignore`에 있어 커밋되지 않습니다.
 - 바뀐 기능을 실제로 돌려 봅니다. 최소한 아래를 확인합니다.
-  - slidev-themes 저장소의 `docs/examples/lecture-example.md`(프런트매터에 `theme: ../../hossam` 경로)를 우클릭 → **Open with Slidev**로 열면 서버가 뜨고 테마가 맞게 나온다.
+  - slidev-themes 저장소의 `docs/examples/lecture-example.md`(프런트매터에 `theme: ../../hossam` 경로)를 우클릭 → **Hossam Open with Slidev**로 열면 서버가 뜨고 테마가 맞게 나온다.
   - 테마를 처음 받는 상황(캐시가 빈 상태)에서도 된다. 캐시는 `~/Library/Application Support/Code/User/globalStorage/leekh.open-with-slidev/themes`입니다.
   - 프런트매터에 npm 테마(예: `theme: seriph`)를 적은 덱도 열린다 (테마 처리를 건드렸다면 필수).
 - 명령줄: `node cli.js build <md>`가 VS Code에서 만든 것과 같은 `.html` · `.pdf`를 내는지 확인합니다 (`cli.js` · `plugin/server/build-html.js` · `encrypt.js`나 `extension.js`의 빌드 · 테마 함수를 건드렸다면 필수). `cli.js`는 `extension.js`의 순수 함수(`themePlan` · `EXPORTS` · `exportCommand` 등)를 불러 쓰므로, 빌드 규칙은 그 함수에서 고칩니다. HTML 크기는 VS Code 안에서 빌드한 것보다 30KB쯤 큽니다. 환경 변수 `VSCODE_*`가 있으면 Slidev 빌드에 아이콘 일부가 빠지기 때문이며, 슬라이드 내용은 같습니다.
@@ -97,4 +97,4 @@ git add -A && git commit -m "<type>: <요약>" && git push origin main
 
 - README.md: 저장소 맨 위의 `README.md`
 - 앱 소개 웹 페이지: https://open-with-slidev.hossam.kr/ , 원본은 이 저장소 `main` 가지의 `docs/` 폴더(GitHub Pages)
-- 블로그의 HossamApps 페이지: https://blog.hossam.kr/apps/ , 원본은 `hossam-blog` 저장소 `blog` 가지의 `_data/apps.yml`에 있는 「Open with Slidev」 카드와 카드 그림 `assets/img/apps/open-with-slidev.jpg` (고치지 않고 똘똘이에게 넘김)
+- 블로그의 HossamApps 페이지: https://blog.hossam.kr/apps/ , 원본은 `hossam-blog` 저장소 `blog` 가지의 `_data/apps.yml`에 있는 「Hossam Open with Slidev」 카드와 카드 그림 `assets/img/apps/open-with-slidev.jpg` (고치지 않고 똘똘이에게 넘김)

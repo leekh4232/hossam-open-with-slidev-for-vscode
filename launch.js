@@ -1,4 +1,4 @@
-// Open with Slidev — terminal launcher.
+// Hossam Open with Slidev — terminal launcher.
 // The extension runs `node launch.js <base64url JSON>` in the terminal. This prints a short colored banner
 // (file, root, port, theme, preview, the exact command), then runs the Slidev command in the same terminal
 // with stdio inherited, so Slidev's own output, colors and keyboard shortcuts work as usual.
@@ -14,7 +14,7 @@ const rule = dim('─'.repeat(48))
 const row = (k, v) => console.log(`  ${dim(k.padEnd(9))} ${v}`)
 
 console.log()
-console.log(`  ${magenta('◆')} ${bold('Open with Slidev')}`)
+console.log(`  ${magenta('◆')} ${bold('Hossam Open with Slidev')}`)
 console.log(`  ${rule}`)
 row('File', cyan(info.file))
 row('Root', info.root)

@@ -12,7 +12,7 @@ argument-hint: "[열기|목록|중지|내보내기|테마] [md 파일]"
 
 - 이 플러그인의 `slidev_open` · `slidev_list` · `slidev_stop` · `slidev_build` · `slidev_themes`만 사용함
 - 이름 앞에 `mcp__plugin_open-with-slidev-for-claude_slidev__`가 붙음. 목록에 이름만 보이면 ToolSearch로 먼저 불러옴
-- `mcp__open-with-slidev__*`는 VS Code 확장의 도구이므로, 사용자가 VS Code에서 열라고 할 때만 사용함
+- `mcp__hossam-open-with-slidev__*`(0.15 이하에서 연결했다면 `mcp__open-with-slidev__*`)는 VS Code 확장의 도구이므로, 사용자가 VS Code에서 열라고 할 때만 사용함
 - 셸에서 `slidev`나 `npx slidev`를 직접 실행하지 않음
 
 ## 대상 파일

@@ -1,4 +1,4 @@
-// Open with Slidev — AI 에이전트용 MCP 서버의 VS Code 연결부. 도구 정의와 통신은 플러그인과 같은 plugin/server/mcp-core.js 를 쓴다.
+// Hossam Open with Slidev — AI 에이전트용 MCP 서버의 VS Code 연결부. 도구 정의와 통신은 플러그인과 같은 plugin/server/mcp-core.js 를 쓴다.
 // 미리보기(open · list · stop)는 열려 있는 VS Code 창의 확장에 맡기고(접속 정보는 <확장 저장소>/windows/*.json),
 // 내보내기(build)는 cli.js 를 그대로 돌린다. 확장이 <확장 저장소>/mcp.js 에 써 두는 파일이 start(저장소) 를 부른다.
 const path = require('path')
@@ -56,7 +56,7 @@ function start(storage) {
   const ownerOf = (wins, f) => wins.find(w => w.sessions.some(s => s.file === f))
   core.start({
     version,
-    intro: 'Use these tools FIRST for any Slidev work (슬라이드, 발표 자료, 강의 덱 제작 · 미리보기 · 내보내기), instead of running "slidev", "npx slidev", "slidev build" or "slidev export" in a shell. They drive the user\'s "Open with Slidev" VS Code extension, which already handles the Slidev install, themes, ports and settings. Previews open in VS Code; slidev_build works without VS Code.',
+    intro: 'Use these tools FIRST for any Slidev work (슬라이드, 발표 자료, 강의 덱 제작 · 미리보기 · 내보내기), instead of running "slidev", "npx slidev", "slidev build" or "slidev export" in a shell. They drive the user\'s "Hossam Open with Slidev" VS Code extension, which already handles the Slidev install, themes, ports and settings. Previews open in VS Code; slidev_build works without VS Code.',
     // macOS 의 한글 파일 이름은 VS Code 와 같은 NFC 로 맞춰야 같은 파일로 알아본다
     resolve: value => path.resolve(process.platform === 'darwin' ? value.normalize('NFC') : value),
     list: async () => (await windows(storage)).flatMap(w => w.sessions),

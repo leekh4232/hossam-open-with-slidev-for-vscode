@@ -1,7 +1,7 @@
 {
   "name": "open-with-slidev",
   "interface": {
-    "displayName": "Open with Slidev"
+    "displayName": "Hossam Open with Slidev"
   },
   "plugins": [
     {
