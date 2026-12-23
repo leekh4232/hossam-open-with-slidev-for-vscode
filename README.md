@@ -242,6 +242,16 @@ node $cli build slides.md
 - MCP 서버 이름은 `hossam-open-with-slidev`입니다. 0.15 이하에서 Claude Code나 Codex를 연결했다면 `Hossam Open with Slidev for VSCode: AI 에이전트 연결 (Claude Code · Codex)`을 한 번 실행합니다. 새 이름으로 등록한 뒤 이 확장이 넣은 이전 등록 `open-with-slidev`를 지웁니다. 실행하기 전에도 이전 등록은 그대로 동작합니다.
 - 연결을 끊으려면 `claude mcp remove --scope user hossam-open-with-slidev` 또는 `codex mcp remove hossam-open-with-slidev`를 실행합니다.
 
+### 불편한 점 보내기
+
+명령 팔레트에서 `Hossam Open with Slidev for VSCode: 불편한 점 보내기`를 실행하거나, 확장 목록에서 이 확장을 우클릭해 **불편한 점 보내기**를 누릅니다. 제목과 내용을 적어 **전송**을 누르면 [이 저장소의 이슈](https://github.com/leekh4232/hossam-open-with-slidev-for-vscode/issues)로 등록됩니다.
+
+- **공개 이슈입니다.** 제목과 내용, 보낸 GitHub 계정은 누구나 볼 수 있으니 비밀번호나 개인 정보는 적지 마세요.
+- 처음 보낼 때 브라우저에서 GitHub에 로그인합니다. 화면에 보이는 코드를 입력하고 허용하면 이어서 보냅니다. VS Code에 로그인해 둔 GitHub 계정은 쓰지 않습니다.
+- 함께 보내는 정보는 확장 이름과 버전, 운영체제 이름과 버전뿐이며 보내기 전에 화면에 그대로 보입니다.
+- 로그인 정보는 VS Code의 비밀 저장소(SecretStorage)에만 보관합니다. **로그아웃**을 누르면 지우고, 앱에 준 허용은 [GitHub 설정](https://github.com/settings/apps/authorizations)에서 해제합니다.
+- 보내지 못했거나 화면을 닫아도 쓴 글은 남습니다. 등록됐는지 알 수 없을 때는 자동으로 다시 보내지 않고 이슈 목록을 먼저 확인하도록 안내합니다.
+
 ### 빈 폴더에서 시작하기
 
 빈 폴더에 아래 작업 지침을 넣어 두면, AI 에이전트가 테마 고르기부터 설치, 작성, 미리보기, 검수까지 차례로 진행합니다. 테마는 공개 저장소 [slidev-themes](https://github.com/leekh4232/slidev-themes)에서 고르고, 마음에 드는 것이 없으면 새로 만듭니다.
@@ -410,13 +420,14 @@ code --install-extension open-with-slidev-<버전>.vsix
 
 ## 개발
 
-빌드 도구 없이 순수 JavaScript로 되어 있습니다. 파일은 `package.json`(메뉴·설정 정의), `extension.js`(동작), `cli.js`(명령줄 빌드, `extension.js`의 함수를 불러 씁니다), `mcp.js`(AI 에이전트용 MCP 서버의 VS Code 연결부, 미리보기는 VS Code 창의 확장에 맡기고 빌드는 `cli.js`로 합니다), `plugin/`(Claude Code · Codex 플러그인), `docs/`(소개 페이지, GitHub Pages로 게시)입니다. `hossam` 테마는 별도 저장소 [slidev-themes](https://github.com/leekh4232/slidev-themes)에 있습니다.
+빌드 도구 없이 순수 JavaScript로 되어 있습니다. 파일은 `package.json`(메뉴·설정 정의), `extension.js`(동작), `cli.js`(명령줄 빌드, `extension.js`의 함수를 불러 씁니다), `feedback.js`(불편한 점 보내기의 로그인과 이슈 등록)와 `feedback-panel.js`(그 화면), `mcp.js`(AI 에이전트용 MCP 서버의 VS Code 연결부, 미리보기는 VS Code 창의 확장에 맡기고 빌드는 `cli.js`로 합니다), `plugin/`(Claude Code · Codex 플러그인), `docs/`(소개 페이지, GitHub Pages로 게시)입니다. `hossam` 테마는 별도 저장소 [slidev-themes](https://github.com/leekh4232/slidev-themes)에 있습니다.
 
 확장과 두 플러그인은 `plugin/server/`의 코드를 함께 씁니다. `mcp-core.js`(MCP 통신과 도구 정의), `build-html.js`(HTML 한 파일 빌더, 다른 형식은 `slidev export`를 그대로 씁니다), `encrypt.js`(PDF 비밀번호), `vite-cache.js`(동시에 띄운 덱의 Vite 캐시를 나누는 보정), `glob-fix.js`(경로에 대괄호가 있을 때 Slidev가 컴포넌트를 찾게 하는 보정), `themes.json`(내장 테마 목록)입니다.
 
 ```bash
 npm install                                   # 패키징 도구(@vscode/vsce) 설치
 node -e "require('./extension.js')"            # 문법 확인
+node --test test/                             # 불편한 점 보내기 시험 (가짜 서버, GitHub 에 연결하지 않음)
 npx vsce package --no-dependencies            # .vsix 만들기
 ```
 

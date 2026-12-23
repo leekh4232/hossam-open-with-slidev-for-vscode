@@ -9,6 +9,7 @@ CHANGELOG.md
 *.html
 icon.svg
 docs/**
+test/**
 *.nb.md
 CLAUDE.md
 .claude/**

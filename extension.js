@@ -16,6 +16,7 @@ const http = require('http')
 const os = require('os')
 const crypto = require('crypto')
 const { exec, spawn } = require('child_process')
+const { registerFeedback } = require('./feedback-panel.js')
 
 // 내장 테마 카탈로그 (plugin/server/themes.json): 공식 갤러리 + 추천. 이름만으로 쓸 수 있고, 처음 쓸 때 캐시 폴더에 npm 으로 내려받는다.
 const SHARED = path.join(__dirname, 'plugin', 'server')   // Claude Code · Codex 플러그인과 함께 쓰는 코드
@@ -378,6 +379,7 @@ function activate(context) {
   const launcher = path.join(context.extensionPath, 'launch.js')            // 터미널 실행기 (배너 출력 + Slidev 실행)
   const out = vscode.window.createOutputChannel('Hossam Open with Slidev')   // npm 설치 출력
   context.subscriptions.push(out)
+  registerFeedback(vscode, context)
   /** npm 설치를 돌리며 경과 시간과 받은 패키지 수를 알림에, npm 출력을 출력 창에 보여 준다. run(opts) 가 실제 설치. 취소하면 'cancelled' 로 던진다. */
   const withInstallProgress = (what, manual, run) => {
     out.show(true)

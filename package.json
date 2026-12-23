@@ -77,6 +77,11 @@
         "command": "openWithSlidev.connectAgents",
         "title": "AI 에이전트 연결 (Claude Code · Codex)",
         "category": "Hossam Open with Slidev for VSCode"
+      },
+      {
+        "command": "openWithSlidev.feedback",
+        "title": "불편한 점 보내기",
+        "category": "Hossam Open with Slidev for VSCode"
       }
     ],
     "mcpServerDefinitionProviders": [
@@ -92,6 +97,13 @@
       }
     ],
     "menus": {
+      "extension/context": [
+        {
+          "command": "openWithSlidev.feedback",
+          "when": "extension == leekh.open-with-slidev && extensionStatus == installed",
+          "group": "9_feedback@1"
+        }
+      ],
       "editor/context": [
         {
           "command": "openWithSlidev.open",
