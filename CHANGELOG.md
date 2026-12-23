@@ -4,7 +4,7 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
-## [미배포]
+## [0.18.0] - 2026-12-24
 
 ### 제거
 - **AI 에이전트 연결(MCP 서버)을 뺐습니다.** AI에게 말로 시켜 슬라이드를 만들려면 별도 제품 [Hossam Open with Slidev for AI](https://leekh4232.github.io/hossam-open-with-slidev-for-ai/)를 따로 설치해야 합니다. Claude 데스크톱 앱, ChatGPT 데스크톱 앱, Claude Code, Codex 가운데 하나가 있어야 하고, GitHub Copilot은 지원하지 않습니다. 이제 AI로 작업할 때 이 확장 때문에 VS Code가 뜨지 않습니다.
