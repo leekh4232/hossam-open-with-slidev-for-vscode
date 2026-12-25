@@ -108,7 +108,7 @@ Slidev는 이렇게 찾습니다.
 #### HTML
 
 - **파일 하나에 모두 들어갑니다.** JS · CSS · 테마 · md 기준 상대 경로로 넣은 이미지(`![](./img/a.png)`)가 HTML 안에 들어가, 그 파일만 있으면 더블클릭으로 열립니다. 클릭 애니메이션과 발표자 모드(주소 끝 `#/presenter/1`)도 됩니다.
-- **`public/` 폴더의 파일은 들어가지 않습니다.** `/pic.png`처럼 `public/`을 가리킨 이미지는 깨지므로, 빌드 뒤 알림으로 알려 주고 어떤 파일인지는 출력 창 **Hossam Open with Slidev**의 로그(`SKIPPED …`)에 남습니다. 이미지는 md 기준 상대 경로로 적으세요.
+- **`public/` 폴더의 그림도 들어갑니다.** md 옆 `public/`의 파일을 `/pic.png`처럼 `/`로 시작하는 경로로 쓰면 됩니다. `<img>`, 마크다운 그림, CSS `url()`, 프런트매터의 그림에 모두 적용됩니다. 파일이 없거나 `public/` 밖을 가리키면 그 경로를 알리는 오류로 빌드가 멈춥니다. 덱이 이렇게 쓰지 않은 `public/` 파일은 들어가지 않으며, 빌드 뒤 알림으로 알려 주고 어떤 파일인지는 출력 창 **Hossam Open with Slidev**의 로그(`SKIPPED …`)에 남습니다.
 - 글꼴은 Slidev 기본 설정대로 Google Fonts에서 받으므로, 인터넷이 없으면 대체 글꼴로 보입니다.
 - 같은 이름의 HTML이 이미 있는데 Slidev로 만든 파일이 아니면 덮어쓰기 전에 묻습니다.
 - 빌드하는 동안 우측 하단 알림에 경과 시간이 보이고 거기서 취소할 수 있습니다. 출력 창 **Hossam Open with Slidev**은 자동으로 열리지 않고(빌드 출력은 거기에 쌓이며, 실패했을 때만 자동으로 열립니다) 끝나면 **브라우저로 열기** · **폴더에서 보기** 버튼이 나옵니다.
@@ -381,7 +381,7 @@ code --install-extension open-with-slidev-<버전>.vsix
 ```bash
 npm install                                   # 패키징 도구(@vscode/vsce) 설치
 node -e "require('./extension.js')"            # 문법 확인
-node --test test/                             # 불편한 점 보내기와 이전 등록 정리 시험 (가짜 서버와 임시 폴더만 씀)
+node --test test/                             # 불편한 점 보내기, 이전 등록 정리, HTML 빌드 시험 (가짜 서버와 임시 폴더만 씀. HTML 빌드는 전역 Slidev 필요)
 npx vsce package --no-dependencies            # .vsix 만들기
 ```
 
