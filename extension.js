@@ -78,6 +78,8 @@ function frontmatterTheme(text) {
 }
 /** Slidev 가 폴더로 보는 테마 값인가 (./, ../, /, themes/내테마, @/themes/내테마, C:\). @로 시작하는 나머지는 npm 패키지 이름이다. */
 function isPathLike(v) { return /^(\.|@[\\/])/.test(v) || (v[0] !== '@' && /[\\/]/.test(v)) }
+/** 프런트매터에 적은 테마 경로를 --theme 로 넘길 꼴로. # 이 든 폴더는 절대 경로로 받아야 hash-fix.js 가 바꿀 수 있다. */
+function pathTheme(v, file) { return themePath(/[#?]/.test(v) && v[0] !== '@' ? path.resolve(path.dirname(file), v) : v) }
 /** Slidev 규칙대로 테마 이름 → 패키지 이름 후보. */
 function themeCandidates(name) {
   if (name.startsWith('@') || name.startsWith('slidev-theme-')) return [name]
@@ -230,7 +232,7 @@ function themePlan(file, root, get) {
   let themeArg = '', entry = null
   let themeMissing = ''   // Slidev 가 npm 설치를 묻고, 패키지가 없으면 실패한다
   if (fm) {
-    if (isPathLike(fm)) { if (themePath(fm) !== fm) themeArg = themePath(fm) }   // Windows 의 역슬래시 경로
+    if (isPathLike(fm)) { if (pathTheme(fm, file) !== fm) themeArg = pathTheme(fm, file) }
     else if (fm !== 'none' && !themeCandidates(fm).some(cand => findLocalPackage(path.dirname(file), cand) || findLocalPackage(root, cand))) {
       entry = catalogEntry(fm)
       if (!entry) themeMissing = fm
@@ -260,7 +262,7 @@ function entryArg(root, file) { const rel = path.relative(root, file); return re
  *  시간 제한은 extraArgs 의 --timeout > 덱의 export.timeout > 120초이고, 뒤의 둘은 export-timeout.js 가 정한다. vite-cache.js 는 withExportSlot 이 준 OWS_PORT 를 쓴다. */
 function exportArgs(pkg, root, file, format, outPath, themeArg, extraArgs) {
   const timeout = (extraArgs || '').match(TIMEOUT_ARG)?.[2]
-  const fixes = ['export-timeout.js', 'vite-cache.js', 'glob-fix.js', 'percent-fix.js']
+  const fixes = ['export-timeout.js', 'vite-cache.js', 'glob-fix.js', 'percent-fix.js', 'hash-fix.js']
   return [...fixes.flatMap(f => ['-r', path.join(SHARED, f)]), slidevBin(pkg), 'export', entryArg(root, file), '--format', format, '--output', outPath, ...(timeout ? ['--timeout', timeout] : []), ...(themeArg ? ['--theme', themeArg] : [])]
 }
 /** 내보내기도 Vite 캐시를 쓰므로, 동시에 도는 다른 내보내기(다른 파일 · 다른 창 · cli.js)와 겹치지 않는 캐시 이름을 차지하고 run(자식에 더할 환경 변수) 을 부른다. */

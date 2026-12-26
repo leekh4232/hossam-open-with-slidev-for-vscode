@@ -35,11 +35,11 @@ console.log()
 process.on('exit', code => { try { fs.writeFileSync(info.exitFile, String(code), { flag: 'r+' }) } catch { /* nobody is waiting */ } })
 process.on('SIGINT', () => { /* Ctrl+C reaches Slidev too; exit with its code below */ })
 // Preload the fixes for Slidev: vite-cache.js keeps the caches of decks running at the same time apart, glob-fix.js finds
-// components in a path with brackets, percent-fix.js shows slides in a path with "%".
+// components in a path with brackets, percent-fix.js shows slides in a path with "%", hash-fix.js in a path with "#".
 // Through NODE_OPTIONS, so they also reach a command the user wrote. NODE_OPTIONS takes a quoted path where a backslash
 // escapes, so use forward slashes on Windows too.
 const env = { ...process.env, ...info.env, OWS_PORT: String(info.port) }
-const preload = ['vite-cache.js', 'glob-fix.js', 'percent-fix.js']
+const preload = ['vite-cache.js', 'glob-fix.js', 'percent-fix.js', 'hash-fix.js']
 env.NODE_OPTIONS = [env.NODE_OPTIONS, ...preload.map(f => `--require "${path.join(__dirname, 'plugin', 'server', f).replace(/\\/g, '/')}"`)].filter(Boolean).join(' ')
 const child = spawn(info.command, { cwd: info.root, shell: true, stdio: 'inherit', env })
 child.on('error', e => { console.error(`\n  ${red('✖')} Could not start Slidev: ${e.message}`); process.exit(1) })

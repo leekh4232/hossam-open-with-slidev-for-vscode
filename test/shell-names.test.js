@@ -36,7 +36,7 @@ test('내보내기는 이름을 인자 하나로 넘김', () => {
   const root = path.resolve('/deck'), file = path.join(root, NAME)
   const args = ext.exportArgs('/pkg', root, file, 'pdf', file + '.pdf', '/t [1]')
   assert.deepStrictEqual(args.slice(-8), ['export', NAME, '--format', 'pdf', '--output', file + '.pdf', '--theme', '/t [1]'])
-  assert.deepStrictEqual(args.filter((_, i) => args[i - 1] === '-r').map(f => path.basename(f)), ['export-timeout.js', 'vite-cache.js', 'glob-fix.js', 'percent-fix.js'])
+  assert.deepStrictEqual(args.filter((_, i) => args[i - 1] === '-r').map(f => path.basename(f)), ['export-timeout.js', 'vite-cache.js', 'glob-fix.js', 'percent-fix.js', 'hash-fix.js'])
   for (const [extra, timeout] of [['--timeout 5000', '5000'], ['--log info --timeout=7000 --remote', '7000'], ['--log info', undefined], [undefined, undefined]]) {
     const list = ext.exportArgs('/pkg', root, file, 'pdf', 'o.pdf', '', extra)
     assert.strictEqual(list[list.indexOf('--timeout') + 1 || list.length], timeout, extra)

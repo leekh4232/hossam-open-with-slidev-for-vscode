@@ -28,6 +28,7 @@ test('테마 폴더와 none 은 없는 테마로 보지 않음', t => {
   assert.strictEqual(plan('@me/slidev-theme-x').themeMissing, '@me/slidev-theme-x')
   assert.strictEqual(plan('seriph').entry.id, 'seriph')
   assert.strictEqual(plan('', { defaultTheme: 'bricks' }).entry.id, 'bricks')
+  assert.strictEqual(plan('"../C# 테마"').themeArg, path.resolve(root, '..', 'C# 테마').replaceAll(path.sep, '/'))
   assert.strictEqual(plan('.\\themes\\a').themeArg, process.platform === 'win32' ? './themes/a' : '')
 })
 

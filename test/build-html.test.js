@@ -52,3 +52,23 @@ h1 { background: url(/art/css.svg) }
     assert.ok(bad.stderr.includes(`파일을 찾지 못했습니다: ${src}`), bad.stderr)
   }
 })
+
+test("폴더와 덱 이름에 # 과 ' 가 있어도 부품 · 그림 · 바깥 테마까지 HTML 한 파일로 만듦", t => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'build-html-test-'))
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }))
+  const write = (name, text) => {
+    const file = path.join(tmp, name)
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, text)
+    return file
+  }
+  write('테마/package.json', '{"name":"slidev-theme-t","version":"1.0.0"}')
+  write('테마/layouts/cover.vue', '<template><div class="theme-cover"><slot /></div></template>')
+  write('C# 수업/1주/components/Hi.vue', '<template><b>component-hi</b></template>')
+  write('C# 수업/1주/a.svg', '<svg xmlns="http://www.w3.org/2000/svg"><title>picture-a</title></svg>')
+  const deck = write("C# 수업/1주/a #1's.md", '---\ntheme: ../../테마\n---\n\n# 제목\n\n<Hi />\n\n![](./a.svg)\n')
+  const made = build(deck)
+  assert.strictEqual(made.status, 0, made.stderr)
+  const html = fs.readFileSync(deck.replace(/\.md$/, '.html'), 'utf8')
+  for (const part of ['theme-cover', 'component-hi', 'picture-a']) assert.ok(html.includes(part), part)
+})
