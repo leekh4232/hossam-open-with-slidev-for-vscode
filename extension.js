@@ -937,7 +937,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
   context.subscriptions.push(vscode.commands.registerCommand('openWithSlidev.buildAll', forEachSelected(buildBoth)))
   context.subscriptions.push(vscode.commands.registerCommand('openWithSlidev.buildAllPassword', withPassword(buildBoth)))
   context.subscriptions.push(vscode.commands.registerCommand('openWithSlidev.export.pdfPassword', withPassword((uri, opts) => exportAs(uri, 'pdf', opts))))
-  context.subscriptions.push(vscode.commands.registerCommand('openWithSlidev.help', () => vscode.env.openExternal(vscode.Uri.parse('https://open-with-slidev.hossam.kr/manual.html'))))
+  context.subscriptions.push(vscode.commands.registerCommand('openWithSlidev.help', () => vscode.env.openExternal(vscode.Uri.parse('https://hossam.kr/apps/hossam-open-with-slidev-for-vscode/manual.html'))))
   context.subscriptions.push(vscode.window.onDidCloseTerminal(t => {
     for (const [k, v] of sessions) if (v.terminal === t) sessions.delete(k)
   }))
@@ -959,7 +959,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     if (!removed || context.globalState.get('aiMovedNotified')) return
     context.globalState.update('aiMovedNotified', true)
     const pick = await vscode.window.showInformationMessage('Hossam Open with Slidev: AI 기능을 별도 제품 Hossam Open with Slidev for AI 로 옮겨, Claude Code · Codex 에 등록했던 이 확장의 연결을 지웠습니다. AI 로 슬라이드를 만들려면 AI 버전을 따로 설치하세요.', 'AI 버전 소개 보기')
-    if (pick) vscode.env.openExternal(vscode.Uri.parse('https://leekh4232.github.io/hossam-open-with-slidev-for-ai/'))
+    if (pick) vscode.env.openExternal(vscode.Uri.parse('https://hossam.kr/apps/hossam-open-with-slidev-for-ai/'))
   }).catch(e => out.appendLine(`[Hossam Open with Slidev] 이전 AI 연결을 정리하지 못했습니다. 다음에 켤 때 다시 합니다: ${e.message}`))
 }
 

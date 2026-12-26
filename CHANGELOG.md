@@ -4,6 +4,11 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
+## [0.19.2] - 2026-12-26
+
+### 변경
+- 소개 페이지와 사용법 매뉴얼을 https://hossam.kr/apps/hossam-open-with-slidev-for-vscode/ 로 옮겼습니다. 도움말 메뉴, 확장 홈페이지, AI 버전 안내가 새 주소를 엽니다.
+
 ## [0.19.1] - 2026-12-26
 
 ### 수정
