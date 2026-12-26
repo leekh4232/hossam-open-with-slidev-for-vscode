@@ -216,7 +216,7 @@ async function buildFile(file, options) {
     if (format === 'md') fs.mkdirSync(path.dirname(outPath), { recursive: true })
     log(`📝 ${file} → ${outPath}`)
     if (password) plainPdf = outPath   // 여기서부터 암호화가 끝날 때까지, 중단되면 이 파일을 지운다
-    await must(`${fmt.name} 내보내기에 실패했습니다`, ext.exportArgs(pkg, root, file, format, outPath, themeArg), root).catch(e => { plainPdf = null; throw e })
+    await must(`${fmt.name} 내보내기에 실패했습니다`, ext.exportArgs(pkg, root, file, format, outPath, themeArg, get('extraArgs')), root).catch(e => { plainPdf = null; throw e })
     if (password) {
       // 암호화하지 못하면 암호 안 걸린 PDF 를 남기지 않는다
       try {

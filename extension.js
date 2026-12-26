@@ -235,11 +235,16 @@ const EXPORTS = {
   png: { name: 'PNG', out: f => f.replace(/\.md$/i, '-png'), dir: true },
   md: { name: 'Markdown', out: f => path.join(f.replace(/\.md$/i, '-md'), path.basename(f)) },
 }
+/** 설정 extraArgs 의 --timeout. 내보내기에만 있는 옵션이라 미리보기 명령에서는 뺀다 (Slidev 가 "Unknown argument" 로 끝난다). */
+const TIMEOUT_ARG = /(^|\s)--timeout(?:=|\s+)(\d+)(?=\s|$)/
+/** 내보내기에서 기다릴 시간(ms). Slidev 의 기본값 30초는 느린 컴퓨터에서 모자란다. */
+const EXPORT_TIMEOUT = '120000'
 /** root 에서 node 에 넘길 `slidev export` 인자. 셸을 거치지 않아 이름에 든 $(…) · 백틱 · %PATH% 가 글자 그대로 남는다. 덱이나 테마 경로에 대괄호가 있으면 glob-fix.js 를 먼저 읽혀 컴포넌트를 찾게 하고, % 가 있으면 percent-fix.js 를 먼저 읽혀 슬라이드 요청이 거절되지 않게 한다. */
-function exportArgs(pkg, root, file, format, outPath, themeArg) {
+function exportArgs(pkg, root, file, format, outPath, themeArg, extraArgs) {
   const paths = file + (themeArg || '')
-  const fixes = [...(/[[\]]/.test(paths) ? ['glob-fix.js'] : []), ...(paths.includes('%') ? ['percent-fix.js'] : [])]
-  return [...fixes.flatMap(f => ['-r', path.join(SHARED, f)]), slidevBin(pkg), 'export', path.relative(root, file), '--format', format, '--output', outPath, ...(themeArg ? ['--theme', themeArg] : [])]
+  const timeout = (extraArgs || '').match(TIMEOUT_ARG)?.[2] || EXPORT_TIMEOUT
+  const fixes = ['export-timeout.js', ...(/[[\]]/.test(paths) ? ['glob-fix.js'] : []), ...(paths.includes('%') ? ['percent-fix.js'] : [])]
+  return [...fixes.flatMap(f => ['-r', path.join(SHARED, f)]), slidevBin(pkg), 'export', path.relative(root, file), '--format', format, '--output', outPath, '--timeout', timeout, ...(themeArg ? ['--theme', themeArg] : [])]
 }
 /** 같은 이름의 html 이 이미 있고 Slidev 로 만든 것이 아닌가 (덮어쓰기 전에 확인할 대상). */
 function foreignHtml(outFile) {
@@ -684,7 +689,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     const themeLabel = fm
       ? (themeArg ? `${fm}  ${'(built-in, cached)'}` : isPathLike(fm) ? `${fm}  (folder, from frontmatter)` : `${fm}  (from frontmatter)`)
       : themeArg ? `${themeArg}  (from settings)` : 'default'
-    const extra = (c.get('extraArgs') || '').trim()
+    const extra = (c.get('extraArgs') || '').replace(TIMEOUT_ARG, '').trim()
     if (extra) flags.push(extra)
     // hossam(옛 jussam 포함)은 npm 에 없는 테마라 저장소를 받아 경로로 적어야 한다
     const pathHint = /^(hossam|jussam)$/.test(themeMissing)
@@ -878,7 +883,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
       if (!(await ensurePlaywright(root))) return 'cancelled'
       const { themeArg } = await themeFor(file, root)
       if (format === 'md') fs.mkdirSync(path.dirname(outPath), { recursive: true })
-      const args = exportArgs(pkg, root, file, format, outPath, themeArg)
+      const args = exportArgs(pkg, root, file, format, outPath, themeArg, cfg().get('extraArgs'))
       out.appendLine(`[Build with Slidev] ${file} → ${outPath}`)
       out.appendLine(`$ node ${args.map(a => `"${a}"`).join(' ')}`)
       const result = await runWithProgress(`${tag(opts)}${path.basename(file)} → ${fmt.name} 내보내는 중`, args, root)

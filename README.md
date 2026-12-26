@@ -332,7 +332,7 @@ sidebar: true      # 생략하면 켬
 | `openWithSlidev.previewIn` | `browser` | `browser`: 외부 브라우저에서 엽니다. `vscode`: VS Code 안 Simple Browser 탭을 편집기 옆에 엽니다. |
 | `openWithSlidev.command` | `node "${slidev}" "${file}"` | 실행 명령. `${slidev}`는 쓸 Slidev 실행 파일(프로젝트의 `node_modules/@slidev/cli`가 있으면 그것, 없으면 전역 설치의 `bin/slidev.mjs`), `${file}`은 프로젝트 루트 기준 md 상대 경로, `${root}`는 프로젝트 루트로 바뀝니다. 포트, `--open`, 테마, 추가 인자는 뒤에 자동으로 붙습니다. 직접 바꾸면 그 명령을 그대로 씁니다. 예: `pnpm exec slidev "${file}"` |
 | `openWithSlidev.slidevPath` | (자동) | 전역 Slidev의 `@slidev/cli` 패키지 폴더(예: `/opt/homebrew/lib/node_modules/@slidev/cli`). 비우면 처음 실행 때 자동으로 찾아 기록하고, 없으면 직접 설치하라고 안내합니다. 미리 적어 둘 수 있습니다. 사용자 설정에 기기별로 저장됩니다. |
-| `openWithSlidev.extraArgs` | (없음) | 명령 끝에 덧붙일 인자. 예: `--remote`(다른 기기에서 접속), `--log info` |
+| `openWithSlidev.extraArgs` | (없음) | 명령 끝에 덧붙일 인자. 예: `--remote`(다른 기기에서 접속), `--log info`. `--timeout <밀리초>`는 내보내기에서 슬라이드를 기다릴 시간으로 씁니다(기본값 120000) |
 | `openWithSlidev.onRerun` | `focus` | 같은 파일을 다시 열 때 `focus`는 기존 터미널을 보여 주고 슬라이드를 `previewIn`에 맞춰 다시 엽니다(`browser`면 브라우저 새 탭, `vscode`면 Simple Browser). `restart`는 서버를 끄고 다시 띄웁니다. |
 | `openWithSlidev.port` | `3030` | 시작 포트. md 파일마다 이 번호부터 빈 포트를 하나씩 씁니다. 다른 프로그램이 쓰는 번호는 건너뜁니다. |
 | `openWithSlidev.projectRoot` | (자동) | 프로젝트 루트. md 상대 경로와 테마 경로의 기준이고, 여기(또는 위쪽)에 `node_modules/@slidev/cli`가 있으면 그것으로 실행합니다. 비우면 md 파일 위쪽에서 Slidev가 설치된 폴더를 찾고, 없으면 워크스페이스 폴더입니다. 절대 경로 또는 워크스페이스 기준 상대 경로. |
@@ -384,7 +384,7 @@ code --install-extension open-with-slidev-<버전>.vsix
 
 빌드 도구 없이 순수 JavaScript로 되어 있습니다. 파일은 `package.json`(메뉴·설정 정의), `extension.js`(동작), `cli.js`(명령줄 빌드, `extension.js`의 함수를 불러 씁니다), `feedback.js`(불편한 점 보내기의 로그인과 이슈 등록)와 `feedback-panel.js`(그 화면), `mcp-cleanup.js`(0.17 이하가 Claude Code · Codex에 넣은 등록을 치움), `plugin/server/`(확장과 명령줄이 함께 쓰는 코드), `docs/`(소개 페이지, GitHub Pages로 게시)입니다. `hossam` 테마는 별도 저장소 [slidev-themes](https://github.com/leekh4232/slidev-themes)에 있습니다.
 
-`plugin/server/`에 든 파일은 `build-html.js`(HTML 한 파일 빌더, 다른 형식은 `slidev export`를 그대로 씁니다), `encrypt.js`(PDF 비밀번호), `vite-cache.js`(동시에 띄운 덱의 Vite 캐시를 나누는 보정), `glob-fix.js`(경로에 대괄호가 있을 때 Slidev가 컴포넌트를 찾게 하는 보정), `percent-fix.js`(경로에 `%`가 있을 때 슬라이드가 열리게 하는 보정), `themes.json`(내장 테마 목록)입니다. 같은 코드의 사본이 [Hossam Open with Slidev for AI](https://github.com/leekh4232/hossam-open-with-slidev-for-ai) 저장소에도 있습니다.
+`plugin/server/`에 든 파일은 `build-html.js`(HTML 한 파일 빌더, 다른 형식은 `slidev export`를 그대로 씁니다), `encrypt.js`(PDF 비밀번호), `vite-cache.js`(동시에 띄운 덱의 Vite 캐시를 나누는 보정), `glob-fix.js`(경로에 대괄호가 있을 때 Slidev가 컴포넌트를 찾게 하는 보정), `percent-fix.js`(경로에 `%`가 있을 때 슬라이드가 열리게 하는 보정), `export-timeout.js`(내보내기의 대기 시간을 늘리는 보정), `themes.json`(내장 테마 목록)입니다. 같은 코드의 사본이 [Hossam Open with Slidev for AI](https://github.com/leekh4232/hossam-open-with-slidev-for-ai) 저장소에도 있습니다.
 
 ```bash
 npm install                                   # 패키징 도구(@vscode/vsce) 설치

@@ -35,8 +35,12 @@ test('Windows 명령은 cmd 의 환경 변수로 경로를 넘김', () => {
 test('내보내기는 이름을 인자 하나로 넘김', () => {
   const root = path.resolve('/deck'), file = path.join(root, NAME)
   const args = ext.exportArgs('/pkg', root, file, 'pdf', file + '.pdf', '/t [1]')
-  assert.deepStrictEqual(args.slice(-8), ['export', NAME, '--format', 'pdf', '--output', file + '.pdf', '--theme', '/t [1]'])
+  assert.deepStrictEqual(args.slice(-10), ['export', NAME, '--format', 'pdf', '--output', file + '.pdf', '--timeout', '120000', '--theme', '/t [1]'])
   assert.strictEqual(args[0], '-r')
+  for (const [extra, timeout] of [['--timeout 5000', '5000'], ['--log info --timeout=7000 --remote', '7000'], ['--log info', '120000'], [undefined, '120000']]) {
+    const list = ext.exportArgs('/pkg', root, file, 'pdf', 'o.pdf', '', extra)
+    assert.strictEqual(list[list.indexOf('--timeout') + 1], timeout, extra)
+  }
 })
 
 test('Windows 테마 경로만 / 로 바꿈', () => {
