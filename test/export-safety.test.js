@@ -5,12 +5,11 @@ const assert = require('node:assert')
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
-const Module = require('module')
 const { spawn } = require('child_process')
+const { activate, wait } = require('./support/vscode.js')
 
 const CLI = path.join(__dirname, '..', 'cli.js')
 const QPDF = '@neslinesli93/qpdf-wasm'
-const wait = async (what, check) => { for (let i = 0; i < 100; i++) { if (check()) return; await new Promise(r => setTimeout(r, 50)) } assert.fail(`기다리다 끝남: ${what}`) }
 
 /** 가짜 Slidev 가 설치된 덱 폴더와 홈 폴더. qpdf: 'ok' | 'broken' | 'none' */
 function setup(t, qpdf) {
@@ -77,33 +76,16 @@ test('명령줄: 내보내는 중에 멈춰도 이전 PDF 가 그대로임', { s
   assert.strictEqual((await run.done).code, 143)
   s.kept()
 })
-
-// ---------- 확장: vscode 를 흉내 내 명령을 실제로 부른다 ----------
-let vscode
-const load = Module._load
-Module._load = (name, ...rest) => (name === 'vscode' ? vscode : load(name, ...rest))
-function activate(t, s, settings = {}, docs = []) {
-  const commands = {}, shown = [], tokens = []
-  const none = () => ({ dispose() {} })
-  class Uri { constructor(fsPath) { this.fsPath = fsPath; this.scheme = 'file' } static file(p) { return new Uri(p) } static parse(p) { return { toString: () => p } } }
-  const message = async text => { shown.push(text) }
-  vscode = {
-    Uri, ProgressLocation: {}, ViewColumn: {}, ConfigurationTarget: {},
-    env: { openExternal() {} }, extensions: { getExtension() {} },
-    commands: { registerCommand: (id, run) => { commands[id] = run; return none() }, executeCommand: async () => {} },
-    workspace: { getConfiguration: () => ({ get: (k, d) => settings[k] ?? d, update: async () => {} }), getWorkspaceFolder: () => undefined, textDocuments: docs, onDidChangeConfiguration: none },
-    window: {
-      onDidChangeActiveTextEditor: none, onDidCloseTerminal: none, registerUriHandler: none, tabGroups: { onDidChangeTabs: none, all: [], activeTabGroup: {} },
-      createOutputChannel: () => ({ appendLine() {}, show() {}, dispose() {} }),
-      showInformationMessage: message, showWarningMessage: message, showErrorMessage: message,
-      withProgress: (_, run) => { const on = [], token = { isCancellationRequested: false, onCancellationRequested: f => { on.push(f); return none() } }; tokens.push(() => { token.isCancellationRequested = true; for (const f of on) f() }); return run({ report() {} }, token) },
-    },
-  }
-  for (const k of ['HOME', 'USERPROFILE', 'npm_config_registry', 'npm_config_fetch_retries']) { const old = process.env[k]; process.env[k] = s.env[k]; t.after(() => { if (old === undefined) delete process.env[k]; else process.env[k] = old }) }
-  const context = { subscriptions: [], globalState: { get: () => true, update() {} }, globalStorageUri: { fsPath: s.storage }, extensionPath: path.join(__dirname, '..'), extension: { packageJSON: {} }, secrets: { get: async () => undefined, onDidChange: none } }
-  require('../extension.js').activate(context)
-  return { run: id => commands[id](Uri.file(s.deck)), shown, cancel: () => tokens.at(-1)(), tokens }
-}
+test('명령줄: 내려받는 중에 멈추면 npm 도 끝남', { skip: process.platform === 'win32' && '윈도우에는 종료 신호가 없음' }, async t => {
+  const s = setup(t, 'none'), at = path.join(s.root, 'npm-at'), bin = path.join(s.root, 'bin')
+  fs.mkdirSync(bin); fs.writeFileSync(path.join(bin, 'npm'), `#!/bin/sh\necho $$ > "${at}"\nexec sleep 20\n`, { mode: 0o755 })
+  const run = cli(s, { PATH: `${bin}:${process.env.PATH}` })
+  await wait('npm 시작', () => fs.existsSync(at) && fs.readFileSync(at, 'utf8').endsWith('\n'))
+  run.child.kill('SIGTERM')
+  assert.strictEqual((await run.done).code, 143)
+  assert.throws(() => process.kill(Number(fs.readFileSync(at, 'utf8')), 0))
+  s.kept()
+})
 
 test('확장: 비밀번호를 걸지 못하면 이전 PDF 가 그대로임', async t => {
   const s = setup(t, 'broken')
