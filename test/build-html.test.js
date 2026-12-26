@@ -7,7 +7,7 @@ const path = require('path')
 const { spawnSync } = require('child_process')
 
 const CLI = path.join(__dirname, '..', 'cli.js')
-const build = file => spawnSync(process.execPath, [CLI, 'build', file, '--format', 'html', '--no-user-settings'], { encoding: 'utf8' })
+const build = (file, home = os.homedir()) => spawnSync(process.execPath, [CLI, 'build', file, '--format', 'html', '--no-user-settings'], { encoding: 'utf8', env: { ...process.env, HOME: home, USERPROFILE: home } })
 
 test('public 폴더의 그림을 / 경로로 쓴 덱도 HTML 한 파일로 만듦', t => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'build-html-test-'))
@@ -67,7 +67,7 @@ test("폴더와 덱 이름에 # 과 ' 가 있어도 부품 · 그림 · 바깥 �
   write('C# 수업/1주/components/Hi.vue', '<template><b>component-hi</b></template>')
   write('C# 수업/1주/a.svg', '<svg xmlns="http://www.w3.org/2000/svg"><title>picture-a</title></svg>')
   const deck = write("C# 수업/1주/a #1's.md", '---\ntheme: ../../테마\n---\n\n# 제목\n\n<Hi />\n\n![](./a.svg)\n')
-  const made = build(deck)
+  const made = build(deck, tmp)   // # 대신 쓰는 링크를 실제 홈에 남기지 않음
   assert.strictEqual(made.status, 0, made.stderr)
   const html = fs.readFileSync(deck.replace(/\.md$/, '.html'), 'utf8')
   for (const part of ['theme-cover', 'component-hi', 'picture-a']) assert.ok(html.includes(part), part)
