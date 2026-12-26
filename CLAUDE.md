@@ -102,4 +102,4 @@ git add -A && git commit -m "<type>: <요약>" && git push origin main
 
 - README.md: 저장소 맨 위의 `README.md`
 - 앱 소개 웹 페이지: https://hossam.kr/apps/hossam-open-with-slidev-for-vscode/ , 원본은 [hossam-main](https://github.com/leekh4232/hossam-main) 저장소의 `apps/hossam-open-with-slidev-for-vscode/` 폴더(2026-12-26에 이 저장소의 `docs/`에서 옮김)
-- 블로그의 HossamApps 페이지: https://blog.hossam.kr/apps/ , 원본은 `hossam-blog` 저장소 `blog` 가지의 `_data/apps.yml`에 있는 「Hossam Open with Slidev」 카드와 카드 그림 `assets/img/apps/open-with-slidev.jpg` (고치지 않고 똘똘이에게 넘김)
+- 블로그의 HossamApps 페이지: https://blog.hossam.kr/apps/ , 원본은 [hossam-main](https://github.com/leekh4232/hossam-main) 저장소의 `apps.json`에 있는 「Hossam Open with Slidev for VSCode」 카드와 카드 그림 `assets/apps/open-with-slidev.jpg` (고치지 않고 똘똘이에게 넘김)
