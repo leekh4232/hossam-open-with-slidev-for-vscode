@@ -12,18 +12,18 @@ const wait = async (what, check) => { for (let i = 0; i < 100; i++) { if (check(
 
 /** s: { deck, env, storage }. settings: openWithSlidev.* 설정값. docs: 열려 있는 문서 */
 function activate(t, s, settings = {}, docs = []) {
-  const commands = {}, shown = [], opened = [], panels = [], terminals = []
-  let cancel
+  const commands = {}, shown = [], opened = [], panels = [], terminals = [], executed = [], tabs = []
+  let cancel, changeTabs
   const none = () => ({ dispose() {} })
   class Uri { constructor(fsPath) { this.fsPath = fsPath; this.scheme = 'file' } static file(p) { return new Uri(p) } static parse(p) { return { toString: () => p } } }
   const message = async text => { shown.push(text) }
   vscode = {
     Uri, ProgressLocation: {}, ViewColumn: {}, ConfigurationTarget: {},
     env: { openExternal: uri => { opened.push(String(uri)) } }, extensions: { getExtension() {} },
-    commands: { registerCommand: (id, run) => { commands[id] = run; return none() }, executeCommand: async () => {}, getCommands: async () => [] },
+    commands: { registerCommand: (id, run) => { commands[id] = run; return none() }, executeCommand: async (...args) => { executed.push(args) }, getCommands: async () => [] },
     workspace: { getConfiguration: () => ({ get: (k, d) => settings[k] ?? d, update: async () => {} }), getWorkspaceFolder: () => undefined, textDocuments: docs, onDidChangeConfiguration: none },
     window: {
-      onDidChangeActiveTextEditor: none, onDidCloseTerminal: none, registerUriHandler: none, tabGroups: { onDidChangeTabs: none, all: [], activeTabGroup: {} },
+      onDidChangeActiveTextEditor: none, onDidCloseTerminal: none, registerUriHandler: none, tabGroups: { onDidChangeTabs: f => { changeTabs = f; return none() }, all: [{ tabs }] },
       createOutputChannel: () => ({ appendLine() {}, show() {}, dispose() {} }),
       showInformationMessage: message, showWarningMessage: message, showErrorMessage: message,
       withProgress: (_, run) => {
@@ -49,7 +49,7 @@ function activate(t, s, settings = {}, docs = []) {
   }
   const root = path.join(__dirname, '..', '..')
   require('../../extension.js').activate({ subscriptions: [], globalState: { get: () => true, update() {} }, globalStorageUri: { fsPath: s.storage }, extensionPath: root, extension: { packageJSON: {} }, secrets: { get: async () => undefined, onDidChange: none } })
-  return { run: (id, file = s.deck) => commands[id](Uri.file(file)), shown, opened, panels, terminals, cancel: () => cancel() }
+  return { run: (id, file = s.deck) => commands[id](Uri.file(file)), shown, opened, panels, terminals, executed, tabs, changeTabs: e => changeTabs(e), cancel: () => cancel() }
 }
 
 module.exports = { activate, wait }

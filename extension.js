@@ -677,10 +677,15 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
   }
 
   const tabFile = t => t?.input?.uri?.fsPath
-  /** 보고 있는 탭이 서버를 띄운 md 의 임시 탭(탐색기에서 한 번 클릭해 연 것)이면 고정한다. 임시 탭은 다른 파일을 클릭하면 교체돼 stopOnClose 가 서버를 끄기 때문이다. */
+  /** 서버를 띄운 md 의 임시 탭(탐색기에서 한 번 클릭해 연 것)을 고정한다. 임시 탭은 다른 파일을 클릭하면 교체돼 stopOnClose 가 서버를 끄기 때문이다.
+   *  슬라이드를 보던 중에 md 를 클릭하면 그 탭이 활성 그룹에 있지 않으므로(keepEditor 는 활성 편집기만 고정한다) 모든 그룹에서 찾아 그 자리에 고정해 다시 연다. */
   const keepTab = () => {
-    const tab = vscode.window.tabGroups.activeTabGroup.activeTab
-    if (tab?.isPreview && sessions.has(tabFile(tab))) vscode.commands.executeCommand('workbench.action.keepEditor')
+    for (const { isPreview, input, group } of vscode.window.tabGroups.all.flatMap(g => g.tabs)) {
+      if (!isPreview || !sessions.has(input?.uri?.fsPath)) continue
+      const options = { viewColumn: group.viewColumn, preview: false, preserveFocus: true }
+      if (input.viewType) vscode.commands.executeCommand('vscode.openWith', input.uri, input.viewType, options)
+      else vscode.commands.executeCommand('vscode.open', input.uri, options)
+    }
   }
 
   /** 슬라이드를 VS Code 안 브라우저 탭으로 편집기 옆에 연다. simpleBrowser.show 는 여는 위치를 받지 않아 쓰지 않는다. */

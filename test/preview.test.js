@@ -30,6 +30,20 @@ test('이미 띄운 덱을 다시 열어도 발표자 화면을 함께 엶', asy
   assert.deepStrictEqual(opened, [terminals[0].url, `${terminals[0].url}presenter/`])
 })
 
+test('슬라이드를 보던 중에 누른 덱의 임시 탭을 그 자리에 고정해, 다른 파일을 눌러도 서버가 꺼지지 않음', async t => {
+  const s = setup(t)
+  const { run, executed, tabs, changeTabs } = activate(t, s, { port: 3965 })
+  await run('openWithSlidev.open')
+  const uri = { fsPath: s.deck }, tab = { isPreview: true, input: { uri }, group: { viewColumn: 1 } }
+  tabs.push(tab, { ...tab, input: { uri: { fsPath: s.put('deck/b.md', '') } } })
+  executed.length = 0
+  changeTabs({ closed: [] })
+  tab.input.viewType = 'md'
+  changeTabs({ closed: [] })
+  const options = { viewColumn: 1, preview: false, preserveFocus: true }
+  assert.deepStrictEqual(executed, [['vscode.open', uri, options], ['vscode.openWith', uri, 'md', options]])
+})
+
 test('태블릿 발표 패널의 제목은 지금 띄운 파일임', { skip: !ext.lanAddresses().length && '네트워크 주소가 없음' }, async t => {
   const s = setup(t), other = s.put('deck/b.md', '# b\n')
   const { run, panels } = activate(t, s, { port: 3970 })
