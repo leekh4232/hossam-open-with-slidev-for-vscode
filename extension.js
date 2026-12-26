@@ -930,6 +930,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
   context.subscriptions.push(vscode.commands.registerCommand('openWithSlidev.buildAll', forEachSelected(buildBoth)))
   context.subscriptions.push(vscode.commands.registerCommand('openWithSlidev.buildAllPassword', withPassword(buildBoth)))
   context.subscriptions.push(vscode.commands.registerCommand('openWithSlidev.export.pdfPassword', withPassword((uri, opts) => exportAs(uri, 'pdf', opts))))
+  context.subscriptions.push(vscode.commands.registerCommand('openWithSlidev.help', () => vscode.env.openExternal(vscode.Uri.parse('https://open-with-slidev.hossam.kr/manual.html'))))
   context.subscriptions.push(vscode.window.onDidCloseTerminal(t => {
     for (const [k, v] of sessions) if (v.terminal === t) sessions.delete(k)
   }))

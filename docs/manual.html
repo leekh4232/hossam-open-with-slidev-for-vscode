@@ -56,7 +56,7 @@
 <tr><th scope="row">VS Code 1.80 이상</th><td data-l="하는 일">글을 쓰고 확장을 넣는 편집기</td></tr>
 <tr><th scope="row">Hossam Open with Slidev for VSCode</th><td data-l="하는 일">우클릭으로 슬라이드를 여는 확장(VS Code에 더하는 기능)</td></tr>
 <tr><th scope="row">Slidev</th><td data-l="하는 일">마크다운 글을 슬라이드로 바꾸는 도구</td></tr></tbody></table>
-<div class="note tip"><p>마크다운(md)은 <code>#</code>, <code>-</code> 같은 기호로 제목과 목록을 적는 글 형식입니다. 그림은 macOS용 VS Code 1.151, 확장 0.18.1에서 밝은 색으로 찍었습니다. 처음 색이 어두워도 단추의 위치와 이름은 같습니다.</p></div>
+<div class="note tip"><p>마크다운(md)은 <code>#</code>, <code>-</code> 같은 기호로 제목과 목록을 적는 글 형식입니다. 그림은 macOS용 VS Code 1.151, 확장 0.18.1과 0.19.0에서 밝은 색으로 찍었습니다. 처음 색이 어두워도 단추의 위치와 이름은 같습니다.</p></div>
 <h3 id="node">Node.js 설치</h3>
 <ol class="steps"><li><p>브라우저에서 <a href="https://nodejs.org/ko/download">nodejs.org/ko/download</a>를 엽니다.</p></li>
 <li><p>설치 프로그램 단추를 누릅니다. Windows는 <b>Windows 설치 프로그램 (.msi)</b>, macOS는 <b>macOS 설치 프로그램 (.pkg)</b>입니다.</p>
@@ -122,7 +122,7 @@
 <p>md 파일을 우클릭하면 메뉴 세 개가 보입니다. 파일 목록, 편집기 안, 편집기 탭 어디서 눌러도 됩니다.</p>
 <table class=""><thead><tr><th scope="col">메뉴</th><th scope="col">하는 일</th></tr></thead><tbody><tr><th scope="row">Hossam Open with Slidev</th><td data-l="하는 일">슬라이드로 열기</td></tr>
 <tr><th scope="row">Present to Tablets</th><td data-l="하는 일">같은 Wi-Fi의 태블릿과 함께 보기</td></tr>
-<tr><th scope="row">Build with Slidev</th><td data-l="하는 일">HTML, PDF, PowerPoint 등으로 저장하기</td></tr></tbody></table>
+<tr><th scope="row">Build with Slidev</th><td data-l="하는 일">HTML, PDF, PowerPoint 등으로 저장하기. 맨 아래에 도움말</td></tr></tbody></table>
 <div class="note tip"><p>macOS에서는 우클릭 메뉴의 생김새가 그림과 조금 다릅니다. 이 매뉴얼은 Windows와 비슷한 모양으로 바꿔 찍었고, 메뉴 이름과 순서는 같습니다.</p></div>
 </section>
 <section class="part" id="labs"><h2>3. 따라 하기</h2>
@@ -325,7 +325,7 @@
 <figure><a href="img/manual/pal-2.webp" aria-label="내려받을 테마를 표시하는 목록과 OK 단추, 크게 보기"><picture><source media="(max-width: 44rem)" srcset="img/manual/pal-2-m.webp" width="620" height="350"><img src="img/manual/pal-2.webp" width="1080" height="700" alt="내려받을 테마를 표시하는 목록과 OK 단추" loading="lazy"></picture></a></figure></li></ol>
 <h3 id="f-palette">명령 팔레트로 실행하기</h3>
 <p>명령 팔레트에 <code>Hossam Open with Slidev</code>를 입력하면 이 확장의 명령이 모두 나옵니다. 열려 있는 md 파일에 실행됩니다. md 파일이 열려 있지 않으면 폴더 안의 파일 목록에서 고릅니다.</p>
-<figure><a href="img/manual/pal-1.webp" aria-label="명령 팔레트에 나온 이 확장의 명령 열두 개, 크게 보기"><picture><source media="(max-width: 44rem)" srcset="img/manual/pal-1-m.webp" width="620" height="320"><img src="img/manual/pal-1.webp" width="1080" height="700" alt="명령 팔레트에 나온 이 확장의 명령 열두 개" loading="lazy"></picture></a></figure>
+<figure><a href="img/manual/pal-1.webp" aria-label="명령 팔레트에 나온 이 확장의 명령 목록, 크게 보기"><picture><source media="(max-width: 44rem)" srcset="img/manual/pal-1-m.webp" width="620" height="320"><img src="img/manual/pal-1.webp" width="1080" height="700" alt="명령 팔레트에 나온 이 확장의 명령 목록" loading="lazy"></picture></a></figure>
 <h3 id="f-stop">슬라이드 끄기</h3>
 <ul class="plain"><li>md 편집기 탭을 닫으면 그 파일의 서버도 꺼집니다.</li>
 <li><code>Slidev: 파일 이름</code> 터미널을 쓰레기통 단추로 닫아도 꺼집니다.</li>
@@ -351,6 +351,14 @@
 <div class="cmd"><code>node $cli build club.md --format html</code><button type="button" class="copy">복사</button></div>
 <figure><a href="img/manual/cli.webp" aria-label="터미널에서 cli.js로 club.html을 만든 결과, 크게 보기"><picture><source media="(max-width: 44rem)" srcset="img/manual/cli-m.webp" width="730" height="150"><img src="img/manual/cli.webp" width="1080" height="700" alt="터미널에서 cli.js로 club.html을 만든 결과" loading="lazy"></picture></a></figure>
 <p><code>--format</code>에는 <code>html</code>, <code>pdf</code>, <code>pptx</code>, <code>png</code>, <code>md</code>, <code>all</code>을 쓸 수 있습니다. 빼면 HTML과 PDF를 함께 만듭니다.</p>
+<h3 id="f-help">도움말 열기</h3>
+<p>작업하다가 이 사용법을 다시 볼 때 씁니다. 확장 0.19.0부터 있습니다.</p>
+<ol class="steps"><li><p>md 파일(①)을 우클릭하고 <b>Build with Slidev</b>(②)에 마우스를 올립니다.</p></li>
+<li><p>맨 아래의 <b>도움말 (사용법 웹 페이지)</b>(③)를 누릅니다.</p>
+<figure><a href="img/manual/help-1.webp" aria-label="Build with Slidev 하위 메뉴 맨 아래의 도움말 항목에 3번 표시, 크게 보기"><picture><source media="(max-width: 44rem)" srcset="img/manual/help-1-m.webp" width="930" height="370"><img src="img/manual/help-1.webp" width="1080" height="700" alt="Build with Slidev 하위 메뉴 맨 아래의 도움말 항목에 3번 표시" loading="lazy"></picture></a></figure></li>
+<li><p>웹사이트를 열지 묻는 창이 뜨면 주소를 확인하고 <b>Open</b>(열기)을 누릅니다. 이 페이지가 브라우저에 열립니다.</p>
+<figure><a href="img/manual/help-2.webp" aria-label="사용법 주소를 열지 묻는 창의 Open 단추에 1번 표시, 크게 보기"><picture><source media="(max-width: 44rem)" srcset="img/manual/help-2-m.webp" width="480" height="160"><img src="img/manual/help-2.webp" width="1080" height="700" alt="사용법 주소를 열지 묻는 창의 Open 단추에 1번 표시" loading="lazy"></picture></a></figure></li></ol>
+<p>명령 팔레트에서 <code>도움말 (사용법 웹 페이지)</code>를 실행하거나, 확장 목록에서 이 확장을 우클릭해도 됩니다.</p>
 <h3 id="f-feedback">불편한 점 보내기</h3>
 <ol class="steps"><li><p>명령 팔레트에서 <code>불편한 점 보내기</code>를 실행합니다.</p></li>
 <li><p>제목과 내용을 적고 화면 맨 아래의 <b>전송</b>을 누릅니다. 처음에는 브라우저에서 GitHub에 로그인합니다.</p>

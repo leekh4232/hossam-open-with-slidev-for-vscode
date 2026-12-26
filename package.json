@@ -77,6 +77,11 @@
         "command": "openWithSlidev.feedback",
         "title": "불편한 점 보내기",
         "category": "Hossam Open with Slidev for VSCode"
+      },
+      {
+        "command": "openWithSlidev.help",
+        "title": "도움말 (사용법 웹 페이지)",
+        "category": "Hossam Open with Slidev for VSCode"
       }
     ],
     "submenus": [
@@ -91,6 +96,11 @@
           "command": "openWithSlidev.feedback",
           "when": "extension == leekh.open-with-slidev && extensionStatus == installed",
           "group": "9_feedback@1"
+        },
+        {
+          "command": "openWithSlidev.help",
+          "when": "extension == leekh.open-with-slidev && extensionStatus == installed",
+          "group": "9_feedback@2"
         }
       ],
       "editor/context": [
@@ -176,6 +186,10 @@
         {
           "command": "openWithSlidev.buildAllPassword",
           "group": "3_all@2"
+        },
+        {
+          "command": "openWithSlidev.help",
+          "group": "9_help@1"
         }
       ]
     },

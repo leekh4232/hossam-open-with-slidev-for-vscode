@@ -192,6 +192,10 @@ node $cli build slides.md
 - 실패한 파일은 `❌ 파일 이름: 무엇이 실패했는지: 원인` 한 줄로 알리고 다음 파일로 넘어갑니다. 원인은 Slidev · npm이 낸 오류 줄에서 가져오며, 전체 출력은 그 위에 그대로 남습니다. 예: `❌ slides.md: HTML 빌드에 실패했습니다: The theme "slidev-theme-xyz" was not found and cannot prompt for installation`
 - `Ctrl+C`로 중단하면 돌던 Slidev를 함께 끝내고 종료 코드 130으로 끝납니다. 비밀번호를 걸기 전의 PDF는 지워서, 암호화되지 않은 PDF가 남지 않습니다.
 
+### 도움말
+
+우클릭 → **Build with Slidev** → **도움말 (사용법 웹 페이지)** 를 누르면 [그림으로 따라 하는 사용법](https://open-with-slidev.hossam.kr/manual.html)이 기본 브라우저에 열립니다. 명령 팔레트의 `Hossam Open with Slidev for VSCode: 도움말 (사용법 웹 페이지)`를 실행하거나, 확장 목록에서 이 확장을 우클릭해도 됩니다. VS Code가 웹사이트를 열지 물으면 **Open**을 누릅니다.
+
 ### 불편한 점 보내기
 
 명령 팔레트에서 `Hossam Open with Slidev for VSCode: 불편한 점 보내기`를 실행하거나, 확장 목록에서 이 확장을 우클릭해 **불편한 점 보내기**를 누릅니다. 제목과 내용을 적어 **전송**을 누르면 [이 저장소의 이슈](https://github.com/leekh4232/hossam-open-with-slidev-for-vscode/issues)로 등록됩니다.
