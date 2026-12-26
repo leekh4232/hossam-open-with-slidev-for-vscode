@@ -8,11 +8,11 @@
 [![Slidev themes 32](https://img.shields.io/badge/Slidev-themes%2032-2b90b6)](https://sli.dev)
 [![License MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
-🌐 **소개 페이지 · [open-with-slidev.hossam.kr](https://open-with-slidev.hossam.kr/)**
+🌐 **소개 페이지 · [hossam.kr/apps/hossam-open-with-slidev-for-vscode/](https://hossam.kr/apps/hossam-open-with-slidev-for-vscode/)**
 
-📖 **그림으로 따라 하는 사용법 · [open-with-slidev.hossam.kr/manual.html](https://open-with-slidev.hossam.kr/manual.html)**
+📖 **그림으로 따라 하는 사용법 · [hossam.kr/apps/hossam-open-with-slidev-for-vscode/manual.html](https://hossam.kr/apps/hossam-open-with-slidev-for-vscode/manual.html)**
 
-**AI에게 말로 시켜 슬라이드를 만들려면 별도 제품 [Hossam Open with Slidev for AI](https://leekh4232.github.io/hossam-open-with-slidev-for-ai/)를 따로 설치해야 합니다.** 이 확장만으로는 AI 프로그램에 연결되지 않습니다. 자세한 조건은 [AI로 쓰려면](#ai로-쓰려면)에 있습니다.
+**AI에게 말로 시켜 슬라이드를 만들려면 별도 제품 [Hossam Open with Slidev for AI](https://hossam.kr/apps/hossam-open-with-slidev-for-ai/)를 따로 설치해야 합니다.** 이 확장만으로는 AI 프로그램에 연결되지 않습니다. 자세한 조건은 [AI로 쓰려면](#ai로-쓰려면)에 있습니다.
 
 이 저장소에서 받던 Claude Code · Codex 플러그인(`open-with-slidev-for-claude` · `open-with-slidev-for-codex`)은 더 업데이트되지 않습니다. 새 설치 명령을 실행하면 옛 플러그인을 끌지 물어봅니다.
 
@@ -20,7 +20,7 @@
 
 ## AI로 쓰려면
 
-이 확장은 사람이 VS Code에서 직접 쓰는 제품입니다. AI가 슬라이드를 쓰고, 미리보기를 띄우고, 파일로 내보내게 하려면 **AI 버전**인 [Hossam Open with Slidev for AI](https://leekh4232.github.io/hossam-open-with-slidev-for-ai/)를 따로 설치합니다.
+이 확장은 사람이 VS Code에서 직접 쓰는 제품입니다. AI가 슬라이드를 쓰고, 미리보기를 띄우고, 파일로 내보내게 하려면 **AI 버전**인 [Hossam Open with Slidev for AI](https://hossam.kr/apps/hossam-open-with-slidev-for-ai/)를 따로 설치합니다.
 
 - **필요한 프로그램**: Claude 데스크톱 앱, ChatGPT 데스크톱 앱, Claude Code, Codex 가운데 하나
 - **지원하지 않는 프로그램**: GitHub Copilot
@@ -67,7 +67,7 @@ Slidev는 이렇게 찾습니다.
 
 ## 사용법
 
-처음 쓴다면 [그림으로 따라 하는 사용법](https://open-with-slidev.hossam.kr/manual.html)에서 실습 파일을 받아 순서대로 따라 할 수 있습니다.
+처음 쓴다면 [그림으로 따라 하는 사용법](https://hossam.kr/apps/hossam-open-with-slidev-for-vscode/manual.html)에서 실습 파일을 받아 순서대로 따라 할 수 있습니다.
 
 1. 슬라이드 md 파일을 엽니다.
 2. 편집기 안에서 우클릭 → **Hossam Open with Slidev**. 탐색기에서 파일을 우클릭해도 됩니다.
@@ -194,7 +194,7 @@ node $cli build slides.md
 
 ### 도움말
 
-우클릭 → **Build with Slidev** → **도움말 (사용법 웹 페이지)** 를 누르면 [그림으로 따라 하는 사용법](https://open-with-slidev.hossam.kr/manual.html)이 기본 브라우저에 열립니다. 명령 팔레트의 `Hossam Open with Slidev for VSCode: 도움말 (사용법 웹 페이지)`를 실행하거나, 확장 목록에서 이 확장을 우클릭해도 됩니다. VS Code가 웹사이트를 열지 물으면 **Open**을 누릅니다.
+우클릭 → **Build with Slidev** → **도움말 (사용법 웹 페이지)** 를 누르면 [그림으로 따라 하는 사용법](https://hossam.kr/apps/hossam-open-with-slidev-for-vscode/manual.html)이 기본 브라우저에 열립니다. 명령 팔레트의 `Hossam Open with Slidev for VSCode: 도움말 (사용법 웹 페이지)`를 실행하거나, 확장 목록에서 이 확장을 우클릭해도 됩니다. VS Code가 웹사이트를 열지 물으면 **Open**을 누릅니다.
 
 ### 불편한 점 보내기
 
@@ -210,7 +210,7 @@ node $cli build slides.md
 
 빈 폴더에 아래 작업 지침을 넣어 두면, AI가 테마 고르기부터 설치, 작성, 미리보기, 검수까지 차례로 진행합니다. 테마는 공개 저장소 [slidev-themes](https://github.com/leekh4232/slidev-themes)에서 고르고, 마음에 드는 것이 없으면 새로 만듭니다.
 
-1. [Hossam Open with Slidev for AI](https://leekh4232.github.io/hossam-open-with-slidev-for-ai/)를 설치합니다. 필요한 프로그램은 [AI로 쓰려면](#ai로-쓰려면)에 있습니다.
+1. [Hossam Open with Slidev for AI](https://hossam.kr/apps/hossam-open-with-slidev-for-ai/)를 설치합니다. 필요한 프로그램은 [AI로 쓰려면](#ai로-쓰려면)에 있습니다.
 2. 빈 폴더를 만들어 쓰는 AI 프로그램으로 엽니다.
 3. 아래 내용을 폴더에 저장합니다. 파일 이름은 Claude면 `CLAUDE.md`, ChatGPT나 Codex면 `AGENTS.md`입니다.
 4. AI에게 "파이썬 딕셔너리를 소개하는 슬라이드를 만들어 줘"처럼 요청합니다.
@@ -222,7 +222,7 @@ AI 버전을 쓸 수 없어도 터미널 명령을 실행할 수 있는 AI라면
 
 이 폴더에서는 Slidev 슬라이드를 만듭니다. 미리보기와 내보내기는 Hossam Open with Slidev for AI의 도구(`slidev_open`, `slidev_build`)로 하고, 셸에서 `npx slidev`를 실행하지 않습니다.
 
-도구가 보이지 않으면 사용자에게 알립니다. https://leekh4232.github.io/hossam-open-with-slidev-for-ai/ 를 보고 설치한 뒤 새 대화를 시작하면 됩니다.
+도구가 보이지 않으면 사용자에게 알립니다. https://hossam.kr/apps/hossam-open-with-slidev-for-ai/ 를 보고 설치한 뒤 새 대화를 시작하면 됩니다.
 
 AI 버전을 쓸 수 없고 VS Code 확장 Hossam Open with Slidev for VSCode만 있으면 아래처럼 대신합니다.
 

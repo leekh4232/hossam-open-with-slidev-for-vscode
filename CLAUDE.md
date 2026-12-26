@@ -33,24 +33,24 @@
 
 ### 2. README와 소개 페이지 갱신
 
-기능이나 설정이 바뀌면 아래 파일을 모두 맞춥니다.
+기능이나 설정이 바뀌면 아래 파일을 모두 맞춥니다. `apps/`로 시작하는 파일은 [hossam-main](https://github.com/leekh4232/hossam-main) 저장소에 있고, 그 저장소의 `main`에 push하면 공개됩니다.
 
 | 파일 | 내용 |
 |:--|:--|
 | `README.md` | Marketplace와 GitHub에 보이는 설명. 배지, 할 수 있는 것, 사용법, 테마 목록, 설정 표, 동작 순서, 개발 |
-| `docs/index.html` | 확장 소개 페이지 https://open-with-slidev.hossam.kr (`docs/CNAME`). 한 페이지, 사이드바 없음 |
-| `docs/manual.html` · `docs/manual.css` | 그림으로 따라 하는 사용법 https://open-with-slidev.hossam.kr/manual.html. 그림은 `docs/img/manual/`(실제 화면만), 실습 파일은 `docs/files/slidev-practice.zip`. 메뉴 · 알림 · 설정 이름이 바뀌면 글과 그림을 함께 고칩니다 |
-| `docs/llms.txt` · `docs/robots.txt` · `docs/sitemap.xml` | AI · 크롤러용. `llms.txt`는 사이트 요약(마크다운)과 문서 링크. 각 html `<head>`에는 JSON-LD 구조화 데이터와 `llms.txt` 링크가 있습니다 |
-| `docs/style.css` · `base.css` · `tokens.css` | 소개 페이지 스타일. 색과 크기는 `tokens.css` |
+| `apps/hossam-open-with-slidev-for-vscode/index.html` | 확장 소개 페이지 https://hossam.kr/apps/hossam-open-with-slidev-for-vscode/. 한 페이지, 사이드바 없음 |
+| `apps/hossam-open-with-slidev-for-vscode/manual.html` · `apps/hossam-open-with-slidev-for-vscode/manual.css` | 그림으로 따라 하는 사용법 https://hossam.kr/apps/hossam-open-with-slidev-for-vscode/manual.html. 그림은 `apps/hossam-open-with-slidev-for-vscode/img/manual/`(실제 화면만), 실습 파일은 `apps/hossam-open-with-slidev-for-vscode/files/slidev-practice.zip`. 메뉴 · 알림 · 설정 이름이 바뀌면 글과 그림을 함께 고칩니다 |
+| `apps/hossam-open-with-slidev-for-vscode/llms.txt` | AI · 크롤러용. `llms.txt`는 사이트 요약(마크다운)과 문서 링크. 각 html `<head>`에는 JSON-LD 구조화 데이터와 `llms.txt` 링크가 있습니다 |
+| `apps/hossam-open-with-slidev-for-vscode/style.css` · `base.css` · `tokens.css` | 소개 페이지 스타일. 색과 크기는 `tokens.css` |
 | `package.json` | 확장 설명(`description`, Marketplace 목록에 보임) · 설정 설명 · 드롭다운 설명(`enumDescriptions`) · 명령 이름 |
 | `plugin/server/themes.json` | 테마 목록. 드롭다운(`defaultTheme`의 `enum`)과 같은 순서 · 같은 항목을 유지 |
 
 - **제거된 기능은 "제거됨"이라고 쓰지 않고 아예 언급하지 않습니다.** 문서에서 그 기능에 대한 문장, 표 행, 그림 설명을 지웁니다. 제거 기록은 CHANGELOG에만 남깁니다.
-- 기능 · 명령 · 메뉴 · 요구 버전이 바뀌면 `docs/llms.txt`의 요약과 html `<head>`의 JSON-LD(`description` · `softwareRequirements`)도 맞춥니다. 페이지를 더하거나 빼면 `docs/sitemap.xml`도 고칩니다.
-- 소개 페이지(`index.html`)는 **확장이 무슨 일을 하는지만** 짧게 씁니다. 설정 이름 · 기본값 · 내부 동작은 README에 둡니다. 비교 수치는 직접 실행해 확인한 값만 씁니다. AI로 쓰려면 AI 버전을 따로 설치해야 한다는 안내와 필요한 프로그램은 README · `docs/llms.txt`와 같게 둡니다. 공식 제품이 아니라는 안내도 빼지 않습니다.
-- **테마 매뉴얼 · 화면 캡처 · 예제 덱은 이 저장소에 두지 않습니다.** slidev-themes 저장소의 `docs/`(https://slidev-themes.hossam.kr)에 있습니다. 소개 페이지의 슬라이드 그림(`docs/img/`)은 이 저장소의 도구로 뽑은 실제 결과만 씁니다.
-- 새 기능은 한 곳에만 적지 않습니다. `README.md`는 맨 위 소개 문단 · 할 수 있는 것 · 사용법 · 동작 순서 · 개발 절을, `docs/llms.txt`는 맨 위 요약(한글 · 영문)과 목록을, `docs/index.html`은 `<meta name="description">` · `og:description` · JSON-LD · 제품 소개와 설치를, `package.json`은 `description`을 모두 확인합니다.
-- AI 작업 지침 샘플은 `README.md` 「빈 폴더에서 시작하기」와 `docs/index.html`의 `#guide` 두 곳에 같은 글로 있습니다. 도구 이름은 AI 버전의 것이고, AI 버전이 없을 때는 `cli.js`로 대신하게 합니다. 한쪽을 고치면 다른 쪽도 똑같이 고칩니다.
+- 기능 · 명령 · 메뉴 · 요구 버전이 바뀌면 `apps/hossam-open-with-slidev-for-vscode/llms.txt`의 요약과 html `<head>`의 JSON-LD(`description` · `softwareRequirements`)도 맞춥니다. 페이지를 더하거나 빼면 hossam-main의 `sitemap.xml`도 고칩니다.
+- 소개 페이지(`index.html`)는 **확장이 무슨 일을 하는지만** 짧게 씁니다. 설정 이름 · 기본값 · 내부 동작은 README에 둡니다. 비교 수치는 직접 실행해 확인한 값만 씁니다. AI로 쓰려면 AI 버전을 따로 설치해야 한다는 안내와 필요한 프로그램은 README · `apps/hossam-open-with-slidev-for-vscode/llms.txt`와 같게 둡니다. 공식 제품이 아니라는 안내도 빼지 않습니다.
+- **테마 매뉴얼 · 화면 캡처 · 예제 덱은 이 저장소에 두지 않습니다.** slidev-themes 저장소의 `docs/`(https://slidev-themes.hossam.kr)에 있습니다. 소개 페이지의 슬라이드 그림(`apps/hossam-open-with-slidev-for-vscode/img/`)은 이 저장소의 도구로 뽑은 실제 결과만 씁니다.
+- 새 기능은 한 곳에만 적지 않습니다. `README.md`는 맨 위 소개 문단 · 할 수 있는 것 · 사용법 · 동작 순서 · 개발 절을, `apps/hossam-open-with-slidev-for-vscode/llms.txt`는 맨 위 요약(한글 · 영문)과 목록을, `apps/hossam-open-with-slidev-for-vscode/index.html`은 `<meta name="description">` · `og:description` · JSON-LD · 제품 소개와 설치를, `package.json`은 `description`을 모두 확인합니다.
+- AI 작업 지침 샘플은 `README.md` 「빈 폴더에서 시작하기」와 `apps/hossam-open-with-slidev-for-vscode/index.html`의 `#guide` 두 곳에 같은 글로 있습니다. 도구 이름은 AI 버전의 것이고, AI 버전이 없을 때는 `cli.js`로 대신하게 합니다. 한쪽을 고치면 다른 쪽도 똑같이 고칩니다.
 - 바꾼 뒤 예전 표현이 남았는지 검색합니다 (예: 제거한 설정 이름, 옛 주소).
 - `docs/**`, `*.html`, `CLAUDE.md`, `.claude/`는 `.vscodeignore`로 VSIX에서 빠집니다.
 
@@ -98,8 +98,8 @@ git add -A && git commit -m "<type>: <요약>" && git push origin main
 
 > 앱 수정사항은 README.md와 앱 소개 웹 페이지까지만 반영함. HossamApps 카드와 블로그 글은 고치지 않고 총괄 팀장 똘똘이에게 넘김(2026-12-18 주인 결정)
 
-이 저장소에서 고칠 두 곳과 똘똘이에게 넘길 한 곳은 아래와 같음
+고칠 두 곳과 똘똘이에게 넘길 한 곳은 아래와 같음
 
 - README.md: 저장소 맨 위의 `README.md`
-- 앱 소개 웹 페이지: https://open-with-slidev.hossam.kr/ , 원본은 이 저장소 `main` 가지의 `docs/` 폴더(GitHub Pages)
+- 앱 소개 웹 페이지: https://hossam.kr/apps/hossam-open-with-slidev-for-vscode/ , 원본은 [hossam-main](https://github.com/leekh4232/hossam-main) 저장소의 `apps/hossam-open-with-slidev-for-vscode/` 폴더(2026-12-26에 이 저장소의 `docs/`에서 옮김)
 - 블로그의 HossamApps 페이지: https://blog.hossam.kr/apps/ , 원본은 `hossam-blog` 저장소 `blog` 가지의 `_data/apps.yml`에 있는 「Hossam Open with Slidev」 카드와 카드 그림 `assets/img/apps/open-with-slidev.jpg` (고치지 않고 똘똘이에게 넘김)
