@@ -56,7 +56,7 @@
 <tr><th scope="row">VS Code 1.80 이상</th><td data-l="하는 일">글을 쓰고 확장을 넣는 편집기</td></tr>
 <tr><th scope="row">Hossam Open with Slidev for VSCode</th><td data-l="하는 일">우클릭으로 슬라이드를 여는 확장(VS Code에 더하는 기능)</td></tr>
 <tr><th scope="row">Slidev</th><td data-l="하는 일">마크다운 글을 슬라이드로 바꾸는 도구</td></tr></tbody></table>
-<div class="note tip"><p>마크다운(md)은 <code>#</code>, <code>-</code> 같은 기호로 제목과 목록을 적는 글 형식입니다. 그림은 macOS용 VS Code 1.151, 확장 0.18.1과 0.19.0에서 밝은 색으로 찍었습니다. 처음 색이 어두워도 단추의 위치와 이름은 같습니다.</p></div>
+<div class="note tip"><p>마크다운(md)은 <code>#</code>, <code>-</code> 같은 기호로 제목과 목록을 적는 글 형식입니다. 그림은 macOS용 VS Code 1.151, 확장 0.18.1과 0.19.1에서 밝은 색으로 찍었습니다. 처음 색이 어두워도 단추의 위치와 이름은 같습니다.</p></div>
 <h3 id="node">Node.js 설치</h3>
 <ol class="steps"><li><p>브라우저에서 <a href="https://nodejs.org/ko/download">nodejs.org/ko/download</a>를 엽니다.</p></li>
 <li><p>설치 프로그램 단추를 누릅니다. Windows는 <b>Windows 설치 프로그램 (.msi)</b>, macOS는 <b>macOS 설치 프로그램 (.pkg)</b>입니다.</p>
@@ -114,7 +114,7 @@
 <li><b>탐색기 아이콘</b> 파일 목록을 엽니다.</li>
 <li><b>파일 목록</b> md 파일을 우클릭하면 슬라이드 메뉴가 나옵니다. 내보낸 파일도 여기에 생깁니다.</li>
 <li><b>편집기</b> 슬라이드 내용을 쓰는 곳입니다.</li>
-<li><b>슬라이드 미리보기</b> 고친 내용을 저장하면 바로 바뀝니다. 처음에는 VS Code가 아니라 브라우저에 열리고, <a href="#lab2">실습 2</a>에서 이 자리로 옮깁니다.</li>
+<li><b>슬라이드 미리보기</b> 고친 내용을 저장하면 바로 바뀝니다. 처음에는 VS Code가 아니라 브라우저에 열리고, <a href="#lab2">실습 2</a>에서 이 자리에 열리게 바꿉니다.</li>
 <li><b>터미널</b> 슬라이드를 보여 주는 서버(화면을 보내 주는 프로그램)가 도는 곳입니다. 이름에 파일 이름과 번호가 보입니다. 이 터미널을 닫으면 미리보기도 꺼집니다.</li>
 <li><b>알림 종</b> 사라진 알림을 다시 봅니다.</li>
 </ol>
@@ -162,11 +162,8 @@
 <figure><a href="img/manual/set-drop.webp" aria-label="browser와 vscode가 보이는 선택 목록, 크게 보기"><picture><source media="(max-width: 44rem)" srcset="img/manual/set-drop-m.webp" width="780" height="300"><img src="img/manual/set-drop.webp" width="1080" height="700" alt="browser와 vscode가 보이는 선택 목록" loading="lazy"></picture></a></figure></li>
 <li><p>칸에 <b>vscode</b>가 보이면 설정 창을 닫습니다. 따로 저장하지 않아도 됩니다.</p>
 <figure><a href="img/manual/set-3.webp" aria-label="선택 칸이 vscode로 바뀐 설정 화면, 크게 보기"><picture><source media="(max-width: 44rem)" srcset="img/manual/set-3-m.webp" width="780" height="280"><img src="img/manual/set-3.webp" width="1080" height="700" alt="선택 칸이 vscode로 바뀐 설정 화면" loading="lazy"></picture></a></figure></li>
-<li><p><code>club.md</code>를 우클릭해 <b>Hossam Open with Slidev</b>를 다시 누릅니다. 이번에는 VS Code 안에 슬라이드 탭이 열립니다.</p>
-<figure><a href="img/manual/pv-1.webp" aria-label="VS Code 안 탭에 열린 슬라이드, 크게 보기"><img src="img/manual/pv-1.webp" width="1080" height="700" alt="VS Code 안 탭에 열린 슬라이드" loading="lazy"></a></figure></li>
-<li><p>슬라이드 탭(①)을 우클릭합니다.</p></li>
-<li><p><b>Split &amp; Move</b>(분할 및 이동, ②)에 마우스를 올리고 <b>Move Right</b>(오른쪽으로 이동, ③)를 누릅니다.</p>
-<figure><a href="img/manual/pv-2.webp" aria-label="탭 우클릭 메뉴의 Split &amp; Move와 Move Right에 번호 표시, 크게 보기"><picture><source media="(max-width: 44rem)" srcset="img/manual/pv-2-m.webp" width="600" height="540"><img src="img/manual/pv-2.webp" width="1080" height="700" alt="탭 우클릭 메뉴의 Split &amp; Move와 Move Right에 번호 표시" loading="lazy"></picture></a></figure></li>
+<li><p><code>club.md</code>를 우클릭해 <b>Hossam Open with Slidev</b>를 다시 누릅니다. 이번에는 편집기 오른쪽에 슬라이드 탭(①)이 열립니다.</p>
+<figure><a href="img/manual/pv-1.webp" aria-label="club.md 편집기 오른쪽에 열린 슬라이드 탭에 1번 표시, 크게 보기"><img src="img/manual/pv-1.webp" width="1080" height="700" alt="club.md 편집기 오른쪽에 열린 슬라이드 탭에 1번 표시" loading="lazy"></a></figure></li>
 <li><p>오른쪽 위 단추로 파일 목록(①)과 아래쪽 패널(②)을 접으면 화면이 넓어집니다. 접어도 서버는 계속 돕니다.</p>
 <figure><a href="img/manual/pv-3.webp" aria-label="왼쪽 막대 단추에 1번, 아래쪽 패널 단추에 2번 표시, 크게 보기"><picture><source media="(max-width: 44rem)" srcset="img/manual/pv-3-m.webp" width="540" height="400"><img src="img/manual/pv-3.webp" width="1080" height="700" alt="왼쪽 막대 단추에 1번, 아래쪽 패널 단추에 2번 표시" loading="lazy"></picture></a></figure></li></ol>
 <div class="done"><h4>끝났을 때의 화면</h4>
@@ -248,7 +245,8 @@
 <h3>실습 7. 여러 덱 함께 다루기</h3>
 <dl class="brief"><div><dt>목표</dt><dd>슬라이드 두 개를 동시에 열고 한 번에 저장하기</dd></div>
 <div><dt>준비 파일</dt><dd><code>club.md</code>, <code>library.md</code></dd></div></dl>
-<ol class="steps"><li><p><code>club.md</code>가 열린 상태에서 <code>library.md</code>를 우클릭해 <b>Hossam Open with Slidev</b>를 누릅니다. 새 테마를 받는 알림이 잠깐 보입니다.</p>
+<ol class="steps"><li><p><code>club.md</code>가 열린 상태에서 <code>library.md</code>(①)를 누릅니다. 편집기에 내용이 열립니다.</p></li>
+<li><p><code>library.md</code>를 우클릭해 <b>Hossam Open with Slidev</b>를 누릅니다. 새 테마를 받는 알림이 잠깐 보입니다.</p>
 <figure><a href="img/manual/deck-1.webp" aria-label="library.md를 열 때 Dracula 테마를 내려받는 알림, 크게 보기"><picture><source media="(max-width: 44rem)" srcset="img/manual/deck-1-m.webp" width="480" height="130"><img src="img/manual/deck-1.webp" width="1080" height="700" alt="library.md를 열 때 Dracula 테마를 내려받는 알림" loading="lazy"></picture></a></figure></li>
 <li><p>터미널 목록에 두 파일(①, ②)이 따로 보입니다. 파일마다 번호가 달라 서로 섞이지 않습니다. 탭을 눌러 오가며 볼 수 있습니다.</p>
 <figure><a href="img/manual/deck-2.webp" aria-label="터미널 목록에 club.md와 library.md가 함께 있고 library.md 슬라이드가 열린 화면, 크게 보기"><picture><source media="(max-width: 44rem)" srcset="img/manual/deck-2-m.webp" width="520" height="150"><img src="img/manual/deck-2.webp" width="1080" height="700" alt="터미널 목록에 club.md와 library.md가 함께 있고 library.md 슬라이드가 열린 화면" loading="lazy"></picture></a></figure></li>
@@ -332,7 +330,7 @@
 <li>편집기를 닫고 브라우저만 보며 발표하려면 설정 <code>openWithSlidev.stopOnClose</code>를 끕니다.</li></ul>
 <h3 id="f-settings">자주 쓰는 설정</h3>
 <p>설정에서 이름을 검색해 바꿉니다. 여는 방법은 <a href="#lab2">실습 2</a>와 같습니다.</p>
-<table class=""><thead><tr><th scope="col">설정</th><th scope="col">하는 일</th></tr></thead><tbody><tr><th scope="row"><code>openWithSlidev.previewIn</code></th><td data-l="하는 일">슬라이드를 열 곳. 브라우저는 <code>browser</code>(기본), VS Code 안은 <code>vscode</code></td></tr>
+<table class=""><thead><tr><th scope="col">설정</th><th scope="col">하는 일</th></tr></thead><tbody><tr><th scope="row"><code>openWithSlidev.previewIn</code></th><td data-l="하는 일">슬라이드를 열 곳. 브라우저는 <code>browser</code>(기본), VS Code 편집기 옆은 <code>vscode</code></td></tr>
 <tr><th scope="row"><code>openWithSlidev.defaultTheme</code></th><td data-l="하는 일">테마를 적지 않은 파일에 쓸 테마</td></tr>
 <tr><th scope="row"><code>openWithSlidev.onRerun</code></th><td data-l="하는 일">같은 파일을 다시 열 때 이어서 볼지(<code>focus</code>, 기본) 새로 띄울지(<code>restart</code>)</td></tr>
 <tr><th scope="row"><code>openWithSlidev.port</code></th><td data-l="하는 일">주소 끝 번호의 시작 값. 기본 3030</td></tr>
@@ -362,7 +360,7 @@
 <h3 id="f-feedback">불편한 점 보내기</h3>
 <ol class="steps"><li><p>명령 팔레트에서 <code>불편한 점 보내기</code>를 실행합니다.</p></li>
 <li><p>제목과 내용을 적고 화면 맨 아래의 <b>전송</b>을 누릅니다. 처음에는 브라우저에서 GitHub에 로그인합니다.</p>
-<figure><a href="img/manual/feedback.webp" aria-label="제목과 내용을 적는 불편한 점 보내기 화면, 크게 보기"><picture><source media="(max-width: 44rem)" srcset="img/manual/feedback-m.webp" width="730" height="370"><img src="img/manual/feedback.webp" width="1080" height="700" alt="제목과 내용을 적는 불편한 점 보내기 화면" loading="lazy"></picture></a></figure></li></ol>
+<figure><a href="img/manual/feedback.webp" aria-label="제목과 내용을 적는 불편한 점 보내기 화면, 크게 보기"><picture><source media="(max-width: 44rem)" srcset="img/manual/feedback-m.webp" width="370" height="370"><img src="img/manual/feedback.webp" width="1080" height="700" alt="제목과 내용을 적는 불편한 점 보내기 화면" loading="lazy"></picture></a></figure></li></ol>
 <div class="note warn"><p>누구나 볼 수 있는 GitHub 이슈로 등록되고 보낸 계정도 보입니다. 비밀번호나 개인 정보는 적지 마세요.</p></div>
 <h3 id="f-ai">AI로 슬라이드 만들기</h3>
 <p>이 확장에는 AI 기능이 없습니다. 말로 시켜 만들려면 별도 제품 <a href="https://leekh4232.github.io/hossam-open-with-slidev-for-ai/">Hossam Open with Slidev for AI</a>를 따로 설치합니다. 두 제품을 함께 써도 됩니다.</p>
@@ -386,6 +384,7 @@
 <p>설치했는데도 브라우저를 찾지 못한다는 오류가 나면 아래 명령으로 다시 설치합니다.</p>
 <div class="cmd"><code>npm install -g --allow-scripts=playwright-chromium playwright-chromium</code><button type="button" class="copy">복사</button></div></div></details>
 <details><summary>슬라이드 아래쪽이 잘림</summary><div><p>한 쪽에 내용이 너무 많은 것입니다. 중간에 <code class="nowrap">---</code>를 넣어 두 쪽으로 나눕니다. <code class="nowrap">---</code> 앞뒤에는 빈 줄을 둡니다.</p></div></details>
+<details><summary>VS Code 안의 슬라이드가 왼쪽에 열리거나 새 탭으로만 열림</summary><div><ul class="plain"><li>왼쪽에 열리면 비어 있는 칸이 잠긴 채 남은 것입니다. 명령 팔레트에서 <code>View: Close All Editors</code>를 실행하고, 이어서 <code>View: Unlock Editor Group</code>을 실행한 뒤 다시 엽니다.</li><li>같은 칸의 새 탭으로만 열리면 확장이 0.19.1보다 낮은 버전입니다. 확장 화면에서 업데이트합니다.</li></ul></div></details>
 <details><summary>그림이 보이지 않음</summary><div><p>md 파일이 있는 곳을 기준으로 경로를 적었는지 확인합니다. 예: <code>![설명](./images/schedule.svg)</code></p></div></details>
 <details><summary>태블릿에서 접속되지 않음</summary><div><ul class="plain"><li>컴퓨터와 태블릿이 같은 Wi-Fi에 있는지 확인합니다. 학교나 카페의 Wi-Fi는 기기끼리의 연결을 막기도 합니다. 휴대폰 핫스팟에 함께 연결해 보세요.</li>
 <li>태블릿 발표 화면 아래쪽에 다른 주소가 보이면 그 주소로 접속합니다.</li>

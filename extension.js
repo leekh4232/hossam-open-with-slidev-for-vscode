@@ -604,6 +604,13 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     if (tab?.isPreview && sessions.has(tabFile(tab))) vscode.commands.executeCommand('workbench.action.keepEditor')
   }
 
+  /** 슬라이드를 VS Code 안 브라우저 탭으로 편집기 옆에 연다. simpleBrowser.show 는 여는 위치를 받지 않아 쓰지 않는다. */
+  const showBeside = async url => {
+    const integrated = 'workbench.action.browser.open'   // VS Code 1.109+ 의 내장 브라우저
+    if ((await vscode.commands.getCommands(true)).includes(integrated)) return vscode.commands.executeCommand(integrated, { url, openToSide: true })
+    return vscode.commands.executeCommand('simpleBrowser.api.open', vscode.Uri.parse(url), { viewColumn: vscode.ViewColumn.Beside, preserveFocus: false })
+  }
+
   /** 파일 하나를 Slidev 로 띄운다 (open 에서 검사가 끝난 뒤). */
   const launch = async (file, root, previewIn, customCommand, remote) => {
     const c = cfg()
@@ -616,7 +623,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
       if (alive && c.get('onRerun', 'focus') !== 'restart' && Boolean(existing.remote) === Boolean(remote)) {
         existing.terminal.show(previewIn === 'vscode')
         if (remote) return showPresentPanel(file, existing.port, existing.remote, existing.pkgDirs)
-        if (previewIn === 'vscode') await vscode.commands.executeCommand('simpleBrowser.show', existing.url, { viewColumn: vscode.ViewColumn.Beside, preserveFocus: false })
+        if (previewIn === 'vscode') await showBeside(existing.url)
         else vscode.env.openExternal(vscode.Uri.parse(existing.url))   // 브라우저 탭을 닫았어도 다시 볼 수 있게
         return
       }
@@ -700,7 +707,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     if (up === 'cancelled') { terminal.dispose(); if (sessions.get(file)?.terminal === terminal) sessions.delete(file); return }
     if (!up) return fail(`${url} 이 5분 안에 응답하지 않습니다. 터미널 출력을 확인하세요.`)
     if (remote) return showPresentPanel(file, port, remote, pkgDirs)
-    if (previewIn === 'vscode') await vscode.commands.executeCommand('simpleBrowser.show', url, { viewColumn: vscode.ViewColumn.Beside, preserveFocus: false })
+    if (previewIn === 'vscode') await showBeside(url)
     if (c.get('openPresenter', false)) vscode.env.openExternal(vscode.Uri.parse(url + 'presenter/'))
   }
 

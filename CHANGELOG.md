@@ -4,6 +4,11 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
+## [0.19.1] - 2026-12-26
+
+### 수정
+- `openWithSlidev.previewIn`을 `vscode`로 둔 때, 새 VS Code에서 슬라이드가 편집기 옆이 아니라 같은 칸의 새 탭으로 열리던 문제를 고쳤습니다. 이제 편집기 옆 칸에 열립니다.
+
 ## [0.19.0] - 2026-12-26
 
 ### 추가
