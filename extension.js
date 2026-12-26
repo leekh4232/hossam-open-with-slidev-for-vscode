@@ -642,12 +642,12 @@ function activate(context) {
 body{font-family:var(--vscode-font-family);color:var(--vscode-foreground);background:var(--vscode-editor-background);padding:16px 24px;line-height:1.5}
 h1{font-size:1.3em;margin:0 0 4px} .sub{opacity:.75;margin:0 0 20px}
 .cards{display:flex;flex-wrap:wrap;gap:20px}
-section{flex:1 1 280px;max-width:380px;border:1px solid var(--vscode-panel-border);border-radius:10px;padding:16px}
+section{flex:1 1 280px;min-width:0;max-width:380px;box-sizing:border-box;border:1px solid var(--vscode-panel-border);border-radius:10px;padding:16px}
 h2{font-size:1.1em;margin:0 0 4px} section p{margin:0 0 12px;opacity:.85}
-.qr{background:#fff;border-radius:8px;padding:8px;width:220px;height:220px} .qr svg{width:100%;height:100%}
+.qr{background:#fff;border-radius:8px;padding:8px;box-sizing:border-box;max-width:236px} .qr svg{display:block;width:100%}
 a{display:block;margin-top:10px;word-break:break-all;color:var(--vscode-textLink-foreground)}
 .pw{margin-top:8px} .pw b{font-family:var(--vscode-editor-font-family);font-size:1.2em;letter-spacing:.1em}
-ul{padding-left:20px;opacity:.85} code{font-family:var(--vscode-editor-font-family)}
+ul{padding-left:20px;opacity:.85} code{font-family:var(--vscode-editor-font-family);overflow-wrap:anywhere}
 </style></head><body>
 <h1>태블릿 발표 · ${esc(path.basename(file))}</h1>
 <p class="sub">발표자가 쪽을 넘기면 청중 화면도 같은 쪽으로 넘어갑니다.</p>
