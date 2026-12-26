@@ -21,6 +21,7 @@ const { removeOldMcp } = require('./mcp-cleanup.js')
 // 내장 테마 카탈로그 (plugin/server/themes.json): 공식 갤러리 + 추천. 이름만으로 쓸 수 있고, 처음 쓸 때 캐시 폴더에 npm 으로 내려받는다.
 const SHARED = path.join(__dirname, 'plugin', 'server')   // 별도 저장소 hossam-open-with-slidev-for-ai 에도 사본이 있는 코드
 const CATALOG = require('./plugin/server/themes.json')
+const claims = require('./plugin/server/claims.js')
 const BY_ID = new Map(CATALOG.map(t => [t.id, t]))
 const BY_PKG = new Map(CATALOG.map(t => [t.pkg, t]))
 
@@ -66,27 +67,17 @@ function matchesPatterns(relPath, patterns) {
 }
 
 /** md 맨 앞 프런트매터의 내용 (없으면 빈 문자열). */
-function frontmatter(text) { return text.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '' }
-/** md 맨 앞 프런트매터에 theme 키가 있는가. */
-function frontmatterHasTheme(text) { return /^theme\s*:/m.test(frontmatter(text)) }
-/** md 프런트매터의 theme 값 (없으면 null). */
+function frontmatter(text) { return text.match(/^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '' }
+/** md 프런트매터의 theme 값. 없거나 비었으면(null, ~ 포함) null. 따옴표와 줄 끝 주석은 뗀다. */
 function frontmatterTheme(text) {
-  const t = frontmatter(text).match(/^theme\s*:\s*(.+?)\s*$/m)
-  return t ? t[1].replace(/^['"]|['"]$/g, '') : null
+  const raw = frontmatter(text).match(/^(['"]?)theme\1[ \t]*:[ \t]+(.*)$/m)?.[2] ?? ''
+  const quoted = raw.match(/^(['"])(.*?)\1/)
+  if (quoted) return quoted[2] || null
+  const value = raw.replace(/(^|\s)#.*$/, '').trim()
+  return /^(null|~)?$/i.test(value) ? null : value
 }
-/** md 프런트매터에 Slidev 가 읽는 내보내기 시간 제한을 숫자로 적었는가. export: 바로 아래의 timeout 만 봄 (들여쓴 꼴과 { } 꼴) */
-function hasTimeout(text) {
-  const entry = frontmatter(text).split(/^(?=[^\s#])/m).find(e => /^(['"]?)export\1\s*:\s/.test(e))
-  if (!entry) return false
-  const value = entry.slice(entry.indexOf(':') + 1).replace(/(^|\s)#.*$/gm, '')
-  const flow = /^\s*\{/.test(value)
-  const indent = /^\s*\n( +)/.exec(value)?.[1]
-  if (!flow && !indent) return false
-  const own = flow ? value.replace('{', '').replace(/\{[^{}]*\}/g, '') : value   // 안쪽 { }는 다른 속성의 값
-  return new RegExp(`${flow ? '(?:^|,)\\s*' : `^${indent}`}(?:timeout\\s*:\\s|(['"])timeout\\1\\s*:)\\s*\\+?\\d[\\d.e]*\\s*(?:[,}]|$)`, 'm').test(own)
-}
-/** 경로처럼 보이는 테마 값인가 (./, ../, /, C:\, ~). */
-function isPathLike(v) { return /^(\.{1,2}[\\/]|[\\/]|[A-Za-z]:[\\/]|~)/.test(v) }
+/** Slidev 가 폴더로 보는 테마 값인가 (./, ../, /, themes/내테마, @/themes/내테마, C:\). @로 시작하는 나머지는 npm 패키지 이름이다. */
+function isPathLike(v) { return /^(\.|@[\\/])/.test(v) || (v[0] !== '@' && /[\\/]/.test(v)) }
 /** Slidev 규칙대로 테마 이름 → 패키지 이름 후보. */
 function themeCandidates(name) {
   if (name.startsWith('@') || name.startsWith('slidev-theme-')) return [name]
@@ -117,10 +108,11 @@ function cacheInit(cacheDir) {
   // legacy-peer-deps: 테마의 peer(@slidev/cli 등)를 끌어오지 않게. fetch-*: 느린 회선·큰 tarball 에서 끊기지 않게 재시도와 시간을 넉넉히
   fs.writeFileSync(path.join(cacheDir, '.npmrc'), 'legacy-peer-deps=true\naudit=false\nfund=false\nprogress=false\nfetch-retries=5\nfetch-timeout=600000\n')
 }
-function cachedThemePath(cacheDir, pkg) {
-  const p = path.join(cacheDir, 'node_modules', pkg)
-  return fs.existsSync(path.join(p, 'package.json')) ? themePath(p) : null
+/** npm 이 dir 에 pkg 를 다 설치했는가. npm 은 모든 파일을 푼 뒤에 dir/package.json 에 적는다. 패키지 폴더는 받는 중에도, 받다가 끊긴 뒤에도 있다. */
+function installed(dir, pkg) {
+  try { return pkg in JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).dependencies && fs.existsSync(path.join(dir, 'node_modules', pkg, 'package.json')) } catch { return false }
 }
+function cachedThemePath(cacheDir, pkg) { return installed(cacheDir, pkg) ? themePath(path.join(cacheDir, 'node_modules', pkg)) : null }
 /** --theme 로 넘길 경로. Slidev 는 "/" 가 있어야 경로로 보고, 없으면 npm 패키지 이름으로 읽어 "Invalid theme name" 으로 끝난다. */
 function themePath(p, platform = process.platform) { return platform === 'win32' ? p.replace(/\\/g, '/') : p }
 /** 자식 프로세스와 그 아래(npm → node …)를 모두 끝낸다. */
@@ -128,13 +120,16 @@ function killTree(child) {
   if (process.platform === 'win32') exec(`taskkill /pid ${child.pid} /T /F`)
   else { try { process.kill(-child.pid, 'SIGTERM') } catch { child.kill('SIGTERM') } }
 }
-/** dir 에서 `npm <args>` 를 돌린다. 한 번에 하나씩만(npm 둘이 겹치지 않게). opts.onOutput(line) 으로 출력을 받고, opts.token 이 취소되면 중단한다('cancelled' 로 reject).
+/** dir 과 같은 저장소(globalStorage)를 쓰는 다른 창 · cli.js 와 자원을 나누는 기록. */
+const claimsOf = storage => claims(path.join(storage, 'claims'))
+/** dir 에 npm 패키지를 설치한다. 한 번에 하나씩만(다른 창이나 cli.js 의 npm 과도 겹치지 않게). opts.onOutput(line) 으로 출력을 받고, opts.token 이 취소되면 중단한다('cancelled' 로 reject). opts.onSpawn(child) 으로 npm 프로세스를 받는다.
  *  시간 제한은 없다: 윈도우 첫 설치는 수 분이 걸릴 수 있다. 실패하면 npm 의 마지막 오류 줄들을 담은 Error 로 reject. */
 let installQueue = Promise.resolve()
-function runNpm(dir, args, opts = {}) {
-  const run = () => new Promise((resolve, reject) => {
+function runNpm(dir, pkgs, flags, opts = {}) {
+  const npm = list => new Promise((resolve, reject) => {
     // shell: 윈도우의 npm.cmd 를 찾기 위해. detached(POSIX): 취소할 때 프로세스 그룹째 끝내기 위해
-    const child = spawn(`npm ${args}`, { cwd: dir, shell: true, detached: process.platform !== 'win32', windowsHide: true })
+    const child = spawn(`npm install ${flags} ${list.map(p => `"${p}"`).join(' ')}`, { cwd: dir, shell: true, detached: process.platform !== 'win32', windowsHide: true })
+    opts.onSpawn?.(child)
     const lines = []
     const take = chunk => { for (const l of chunk.toString().split(/\r?\n/)) if (l.trim()) { lines.push(l); opts.onOutput?.(l) } }
     child.stdout.on('data', take); child.stderr.on('data', take)
@@ -148,6 +143,19 @@ function runNpm(dir, args, opts = {}) {
       reject(new Error(errs.join('\n') || `npm 종료 코드 ${code}`))
     })
   })
+  const run = async () => {
+    const { claim, release } = claimsOf(path.dirname(dir))
+    while (!claim('npm')) {
+      if (opts.token?.isCancellationRequested) throw new Error('cancelled')
+      await new Promise(r => setTimeout(r, 500))
+    }
+    try {
+      const todo = pkgs.filter(p => !installed(dir, p))   // 기다리는 동안 다른 쪽이 설치했을 수 있다
+      if (!todo.length) return ''
+      for (const p of todo) fs.rmSync(path.join(dir, 'node_modules', p), { recursive: true, force: true })   // 받다가 끊긴 폴더가 있으면 npm 이 설치된 것으로 본다
+      return await npm(todo)
+    } finally { release('npm') }
+  }
   const p = installQueue.then(run, run)
   installQueue = p.catch(() => {})
   return p
@@ -155,8 +163,7 @@ function runNpm(dir, args, opts = {}) {
 /** 테마 캐시 폴더에 패키지를 설치한다. vite 는 vite.config 를 가진 테마(neversink 등)가 필요로 해 함께 둔다. */
 function npmInstall(cacheDir, pkgs, opts = {}) {
   cacheInit(cacheDir)
-  const list = [...new Set([...pkgs, 'vite'])].map(p => `"${p}"`).join(' ')
-  return runNpm(cacheDir, `install --save --loglevel=http ${list}`, opts)
+  return runNpm(cacheDir, [...new Set([...pkgs, 'vite'])], '--save --loglevel=http', opts)
 }
 
 // ---------- 쓸 Slidev 찾기: 프로젝트 로컬(node_modules/@slidev/cli) 우선, 없으면 전역(npm -g) ----------
@@ -223,7 +230,8 @@ function themePlan(file, root, get) {
   let themeArg = '', entry = null
   let themeMissing = ''   // Slidev 가 npm 설치를 묻고, 패키지가 없으면 실패한다
   if (fm) {
-    if (!isPathLike(fm) && !themeCandidates(fm).some(cand => findLocalPackage(path.dirname(file), cand) || findLocalPackage(root, cand))) {
+    if (isPathLike(fm)) { if (themePath(fm) !== fm) themeArg = themePath(fm) }   // Windows 의 역슬래시 경로
+    else if (fm !== 'none' && !themeCandidates(fm).some(cand => findLocalPackage(path.dirname(file), cand) || findLocalPackage(root, cand))) {
       entry = catalogEntry(fm)
       if (!entry) themeMissing = fm
     }
@@ -242,18 +250,36 @@ const EXPORTS = {
   pdf: { name: 'PDF', out: f => f.replace(/\.md$/i, '.pdf') },
   pptx: { name: 'PPTX', out: f => f.replace(/\.md$/i, '.pptx') },
   png: { name: 'PNG', out: f => f.replace(/\.md$/i, '-png'), dir: true },
-  md: { name: 'Markdown', out: f => path.join(f.replace(/\.md$/i, '-md'), path.basename(f)) },
+  md: { name: 'Markdown', out: f => path.join(f.replace(/\.md$/i, '-md'), path.basename(f).replace(/\.md$/i, '.md')) },
 }
 /** 설정 extraArgs 의 --timeout. 내보내기에만 있는 옵션이라 미리보기 명령에서는 뺀다 (Slidev 가 "Unknown argument" 로 끝난다). */
 const TIMEOUT_ARG = /(^|\s)--timeout(?:=|\s+)(\d+)(?=\s|$)/
-/** 내보내기에서 기다릴 시간(ms). Slidev 의 기본값 30초는 느린 컴퓨터에서 모자란다. 명령의 값이 덱의 export.timeout 을 덮으므로, extraArgs 에 없고 덱에 있으면 넘기지 않는다. */
-const EXPORT_TIMEOUT = '120000'
-/** root 에서 node 에 넘길 `slidev export` 인자. 셸을 거치지 않아 이름에 든 $(…) · 백틱 · %PATH% 가 글자 그대로 남는다. 덱이나 테마 경로에 대괄호가 있으면 glob-fix.js 를 먼저 읽혀 컴포넌트를 찾게 하고, % 가 있으면 percent-fix.js 를 먼저 읽혀 슬라이드 요청이 거절되지 않게 한다. */
+/** Slidev 를 root 에서 돌릴 때 적는 덱 경로. "-" 로 시작하면 Slidev 가 옵션으로 읽어 ./ 를 붙인다. */
+function entryArg(root, file) { const rel = path.relative(root, file); return rel.startsWith('-') ? `./${rel}` : rel }
+/** root 에서 node 에 넘길 `slidev export` 인자. 셸을 거치지 않아 이름에 든 $(…) · 백틱 · %PATH% 가 글자 그대로 남는다.
+ *  시간 제한은 extraArgs 의 --timeout > 덱의 export.timeout > 120초이고, 뒤의 둘은 export-timeout.js 가 정한다. vite-cache.js 는 withExportSlot 이 준 OWS_PORT 를 쓴다. */
 function exportArgs(pkg, root, file, format, outPath, themeArg, extraArgs) {
-  const paths = file + (themeArg || '')
-  const timeout = (extraArgs || '').match(TIMEOUT_ARG)?.[2] || (hasTimeout(readDeck(file)) ? '' : EXPORT_TIMEOUT)
-  const fixes = ['export-timeout.js', ...(/[[\]]/.test(paths) ? ['glob-fix.js'] : []), ...(paths.includes('%') ? ['percent-fix.js'] : [])]
-  return [...fixes.flatMap(f => ['-r', path.join(SHARED, f)]), slidevBin(pkg), 'export', path.relative(root, file), '--format', format, '--output', outPath, ...(timeout ? ['--timeout', timeout] : []), ...(themeArg ? ['--theme', themeArg] : [])]
+  const timeout = (extraArgs || '').match(TIMEOUT_ARG)?.[2]
+  const fixes = ['export-timeout.js', 'vite-cache.js', 'glob-fix.js', 'percent-fix.js']
+  return [...fixes.flatMap(f => ['-r', path.join(SHARED, f)]), slidevBin(pkg), 'export', entryArg(root, file), '--format', format, '--output', outPath, ...(timeout ? ['--timeout', timeout] : []), ...(themeArg ? ['--theme', themeArg] : [])]
+}
+/** 내보내기도 Vite 캐시를 쓰므로, 동시에 도는 다른 내보내기(다른 파일 · 다른 창 · cli.js)와 겹치지 않는 캐시 이름을 차지하고 run(자식에 더할 환경 변수) 을 부른다. */
+async function withExportSlot(storage, run) {
+  const { claim, release } = claimsOf(storage)
+  let slot = 1
+  while (!claim(`export-${slot}`)) slot++
+  try { return await run({ OWS_PORT: `vscode-export-${slot}` }) } finally { release(`export-${slot}`) }
+}
+/** 비밀번호를 걸 PDF 를 만들 때 run(임시 PDF 경로) 를 부른다. 암호 없는 PDF 를 결과 자리에 쓰지 않으므로, 실패하거나 취소해도 이전 PDF 는 그대로이고 암호 없는 PDF 는 남지 않는다. */
+async function withPlainPdf(run) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'open-with-slidev-pdf-'))
+  try { return await run(path.join(dir, 'plain.pdf')) } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }) }
+}
+/** 결과를 쓸 자리에 이름은 같고 종류가 다른 것(파일 자리의 폴더, 폴더 자리의 파일)이 있으면 그 사정을 말하는 글. 없으면 ''. */
+function blockedOutput(format, outPath) {
+  const [p, dir] = format === 'md' ? [path.dirname(outPath), true] : [outPath, format === 'png']
+  if (!fs.existsSync(p) || fs.statSync(p).isDirectory() === dir) return ''
+  return `${p} 자리에 이름이 같은 ${dir ? '파일이' : '폴더가'} 있어 결과를 만들 수 없습니다. 이름을 바꾸거나 옮긴 뒤 다시 하세요.`
 }
 /** 같은 이름의 html 이 이미 있고 Slidev 로 만든 것이 아닌가 (덮어쓰기 전에 확인할 대상). */
 function foreignHtml(outFile) {
@@ -261,7 +287,7 @@ function foreignHtml(outFile) {
 }
 /** png 폴더에 PNG 가 아닌 파일이 들어 있는가 (Slidev 가 폴더를 통째로 지우므로 확인할 대상). */
 function foreignPngDir(dir) {
-  return fs.existsSync(dir) && fs.readdirSync(dir).some(n => !/\.png$/i.test(n))
+  return fs.existsSync(dir) && fs.readdirSync(dir).some(n => !/\.png$/i.test(n) && n !== '.DS_Store')
 }
 /** slidev export 가 슬라이드를 찍는 데 쓰는 Playwright. 프로젝트(root 위쪽 node_modules)나 전역(npm -g)에 있는가. */
 const PW_PKG = 'playwright-chromium'
@@ -269,13 +295,13 @@ async function globalPlaywright() { const g = await npmGlobalRoot(); const d = g
 async function hasPlaywright(root) { return Boolean(findLocalPackage(root, PW_PKG) || await globalPlaywright()) }
 /** PDF 비밀번호용 qpdf-wasm. 도구 캐시(toolsDir)에 한 번만 받아 모든 프로젝트에서 쓴다. */
 const QPDF_PKG = '@neslinesli93/qpdf-wasm'
-function qpdfDir(toolsDir) { const p = path.join(toolsDir, 'node_modules', QPDF_PKG); return fs.existsSync(path.join(p, 'dist', 'qpdf.js')) ? p : null }
+function qpdfDir(toolsDir) { return installed(toolsDir, QPDF_PKG) ? path.join(toolsDir, 'node_modules', QPDF_PKG) : null }
 function installQpdf(toolsDir, opts = {}) {
   fs.mkdirSync(toolsDir, { recursive: true })
   const pkg = path.join(toolsDir, 'package.json')
   if (!fs.existsSync(pkg)) fs.writeFileSync(pkg, JSON.stringify({ name: 'open-with-slidev-tools', private: true, description: 'Hossam Open with Slidev 익스텐션이 내려받은 도구 캐시' }, null, 2))
   if (!fs.existsSync(path.join(toolsDir, '.npmrc'))) fs.writeFileSync(path.join(toolsDir, '.npmrc'), 'audit=false\nfund=false\nprogress=false\nfetch-retries=5\nfetch-timeout=600000\n')
-  return runNpm(toolsDir, `install --loglevel=http "${QPDF_PKG}"`, opts)
+  return runNpm(toolsDir, [QPDF_PKG], '--loglevel=http', opts)
 }
 
 // ---------- 미리보기 명령 (설정 command · extraArgs 가 셸 문법이라 launch.js 가 셸로 돌린다) ----------
@@ -378,6 +404,14 @@ function qrSvg(text, pkgDirs) {
   return ''
 }
 
+/** 링크의 쿼리를 읽는다. VS Code 가 이미 % 를 풀어서 주므로 다시 풀지 않고, 값에 든 & 와 구분하려고 아는 이름 앞의 & 에서만 나눈다.
+ *  { get(이름): 첫 값 또는 null, getAll(이름) } */
+function parseLink(query) {
+  const pairs = query.split(/&(?=(?:file|format|password)(?:=|&|$))/).map(p => { const at = p.indexOf('='); return at < 0 ? [p, ''] : [p.slice(0, at), p.slice(at + 1)] })
+  const getAll = name => pairs.filter(([k]) => k === name).map(([, v]) => v)
+  return { get: name => getAll(name)[0] ?? null, getAll }
+}
+
 // ---------- 익스텐션 ----------
 const sessions = new Map()   // 파일 경로 → { terminal, port, url }
 const starting = new Set()   // 아직 시작하는 중인 파일 경로 (Slidev 내려받기 ~ 서버 응답 전). 그동안 같은 파일을 다시 열면 새로 띄우지 않는다
@@ -415,8 +449,9 @@ function activate(context) {
     })
   }
 
-  const cacheDir = path.join(context.globalStorageUri.fsPath, 'themes')    // 내장 테마 캐시
-  const toolsDir = path.join(context.globalStorageUri.fsPath, 'tools')     // 확장 전용 도구 캐시 (qpdf-wasm 등)
+  const storage = context.globalStorageUri.fsPath
+  const cacheDir = path.join(storage, 'themes')    // 내장 테마 캐시
+  const toolsDir = path.join(storage, 'tools')     // 확장 전용 도구 캐시 (qpdf-wasm 등)
   const launcher = path.join(context.extensionPath, 'launch.js')            // 터미널 실행기 (배너 출력 + Slidev 실행)
   const out = vscode.window.createOutputChannel('Hossam Open with Slidev')   // npm 설치 출력
   context.subscriptions.push(out)
@@ -552,7 +587,7 @@ function activate(context) {
       return
     }
     const doc = vscode.workspace.textDocuments.find(d => d.uri.fsPath === file)
-    if (doc && doc.isDirty) await doc.save()
+    if (doc && doc.isDirty && !(await doc.save())) { vscode.window.showErrorMessage(`Hossam Open with Slidev: ${path.basename(file)} 를 저장하지 못해 멈췄습니다. 저장한 뒤 다시 실행하세요.`); return }
 
     // 프로젝트 루트: 설정 > 자동 탐색 > 워크스페이스 > 파일 폴더
     const rootSetting = (c.get('projectRoot') || '').trim()
@@ -624,8 +659,9 @@ ${card('발표자용', '발표자 태블릿으로 찍어 발표자 화면(노트
 ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}</li>` : ''}
 <li>발표를 끝내려면 Slidev 터미널을 닫으세요.</li>
 </ul></body></html>`
-    if (presentPanel) { presentPanel.webview.html = html; presentPanel.reveal(vscode.ViewColumn.Beside); return }
-    presentPanel = vscode.window.createWebviewPanel('openWithSlidev.present', `태블릿 발표: ${path.basename(file)}`, vscode.ViewColumn.Beside, { enableScripts: false })
+    const title = `태블릿 발표: ${path.basename(file)}`
+    if (presentPanel) { presentPanel.title = title; presentPanel.webview.html = html; presentPanel.reveal(vscode.ViewColumn.Beside); return }
+    presentPanel = vscode.window.createWebviewPanel('openWithSlidev.present', title, vscode.ViewColumn.Beside, { enableScripts: false })
     presentPanel.onDidDispose(() => { presentPanel = null })
     presentPanel.webview.html = html
   }
@@ -652,6 +688,8 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     return vscode.commands.executeCommand('simpleBrowser.api.open', vscode.Uri.parse(url), { viewColumn: vscode.ViewColumn.Beside, preserveFocus: false })
   }
 
+  const openPresenter = url => { if (cfg().get('openPresenter', false)) vscode.env.openExternal(vscode.Uri.parse(url + 'presenter/')) }
+
   /** 파일 하나를 Slidev 로 띄운다 (open 에서 검사가 끝난 뒤). */
   const launch = async (file, root, previewIn, customCommand, remote) => {
     const c = cfg()
@@ -666,6 +704,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
         if (remote) return showPresentPanel(file, existing.port, existing.remote, existing.pkgDirs)
         if (previewIn === 'vscode') await showBeside(existing.url)
         else vscode.env.openExternal(vscode.Uri.parse(existing.url))   // 브라우저 탭을 닫았어도 다시 볼 수 있게
+        openPresenter(existing.url)
         return
       }
       existing.terminal.dispose(); sessions.delete(file)
@@ -688,7 +727,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     const { port, busy } = await findFreePort(existing ? existing.port : startPort, claim)
     if (!port) return fail(`포트 ${startPort} 부터 빈 포트가 없습니다. openWithSlidev.port 를 바꾸세요.`)
     const url = `http://localhost:${port}/`
-    const rel = path.relative(root, file)
+    const rel = entryArg(root, file)
     const flags = [`--port ${port}`]
     if (previewIn === 'browser') flags.push('--open')
     if (remote) flags.push(`--remote ${remote}`)   // 같은 네트워크에서 접속 허용 + /presenter 비밀번호
@@ -696,7 +735,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     if (themeArg) flags.push('--theme "${theme}"')
     // 터미널 배너에 보여 줄 테마 설명
     const themeLabel = fm
-      ? (themeArg ? `${fm}  ${'(built-in, cached)'}` : isPathLike(fm) ? `${fm}  (folder, from frontmatter)` : `${fm}  (from frontmatter)`)
+      ? (isPathLike(fm) ? `${fm}  (folder, from frontmatter)` : themeArg ? `${fm}  (built-in, cached)` : `${fm}  (from frontmatter)`)
       : themeArg ? `${themeArg}  (from settings)` : 'default'
     const extra = (c.get('extraArgs') || '').replace(TIMEOUT_ARG, '').trim()
     if (extra) flags.push(extra)
@@ -758,7 +797,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     if (!up) return fail(`${url} 이 5분 안에 응답하지 않습니다. 터미널 출력을 확인하세요.`)
     if (remote) return showPresentPanel(file, port, remote, pkgDirs)
     if (previewIn === 'vscode') await showBeside(url)
-    if (c.get('openPresenter', false)) vscode.env.openExternal(vscode.Uri.parse(url + 'presenter/'))
+    openPresenter(url)
   }
 
   /** 자식 프로세스로 `node <args>` 를 돌린다. 출력은 출력 창에, 경과 시간은 알림에 보여 주고 취소할 수 있다 (터미널과 달리 끝난 것을 안다).
@@ -784,6 +823,14 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
   /** 빌드·내보내기 함수의 공통 반환값: 결과 파일 경로(성공) · false(실패) · 'cancelled'(취소, 여러 파일 처리를 멈춘다) · undefined(건너뜀).
    *  opts.quiet 면 성공 알림을 생략한다 (일괄 빌드가 끝에 한 번 알린다). opts.batch 가 있으면("2/5") 여러 파일 중 하나로 돌고 있는 것: 알림 제목에 번호를 붙이고, 파일마다 뜨던 결과·실패 알림은 생략한다 (끝에 한 번 알린다). */
   const tag = opts => opts.batch ? `(${opts.batch}) ` : ''
+  /** 결과를 쓸 자리가 막혀 있으면 알리고 true */
+  const outputBlocked = (format, outPath, opts) => {
+    const msg = blockedOutput(format, outPath)
+    if (!msg) return false
+    out.appendLine(`[Build with Slidev] ${msg}`)
+    if (!opts.batch) vscode.window.showErrorMessage(`Build with Slidev: ${msg}`)
+    return true
+  }
   const buildHtml = async (uri, opts = {}) => {
     const t = await prepare(uri)
     if (!t) return
@@ -791,6 +838,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     const key = `${file}|html`
     if (building.has(key)) { vscode.window.showInformationMessage(`Build with Slidev: ${path.basename(file)} 를 아직 빌드하는 중입니다.`); return }
     const outFile = file.replace(/\.md$/i, '.html')
+    if (outputBlocked('html', outFile, opts)) return false
     // 같은 이름의 html 이 Slidev 로 만든 것이 아니면 덮어쓰기 전에 묻는다
     if (foreignHtml(outFile)) {
       const pick = await vscode.window.showWarningMessage(`${path.basename(outFile)} 가 이미 있습니다. Slidev 로 만든 파일이 아닌데 덮어쓸까요?`, { modal: true }, '덮어쓰기')
@@ -860,17 +908,6 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
       validateInput: v => (v ? undefined : '비밀번호를 입력하세요'),
     })
   }
-  /** pdf 파일을 그 자리에서 password 로 암호화한다 (qpdf-wasm, 별도 프로세스). true · false · 'cancelled'. 성공하지 못하면 암호 안 걸린 PDF 를 남기지 않고 지운다.
-   *  비밀번호는 프로세스 목록에 보이지 않게 명령 인자가 아니라 환경 변수로 넘긴다. */
-  const encryptPdf = async (pdf, password, label, root) => {
-    const drop = () => { try { fs.rmSync(pdf, { force: true }) } catch { /* 없으면 그만 */ } }
-    const pkgDir = await ensureQpdf()
-    if (!pkgDir) { drop(); return 'cancelled' }
-    const token = Buffer.from(JSON.stringify({ pkgDir, input: pdf, output: pdf }), 'utf8').toString('base64url')
-    const res = await runWithProgress(label, [encrypter, token], root, undefined, { OWS_PDF_PASSWORD: password })
-    if (res !== true) drop()
-    return res
-  }
   /** slidev export 로 md 옆에 내보낸다. opts.password 가 있으면(PDF) 내보낸 PDF 를 그 비밀번호로 암호화한다. */
   const exportAs = async (uri, format, opts = {}) => {
     const fmt = EXPORTS[format]
@@ -880,6 +917,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     const key = `${file}|${format}`
     if (building.has(key)) { vscode.window.showInformationMessage(`Build with Slidev: ${path.basename(file)} 를 아직 ${fmt.name} 로 내보내는 중입니다.`); return }
     const outPath = fmt.out(file)
+    if (outputBlocked(format, outPath, opts)) return false
     // png 폴더는 Slidev 가 통째로 지우고 다시 만든다. PNG 말고 다른 것이 들어 있으면 먼저 묻는다
     if (fmt.dir && foreignPngDir(outPath)) {
       const pick = await vscode.window.showWarningMessage(`${path.basename(outPath)} 폴더를 비우고 다시 만듭니다. PNG 가 아닌 파일도 들어 있는데 계속할까요?`, { modal: true }, '계속')
@@ -890,19 +928,27 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
       const pkg = await ensureSlidev(root)
       if (!pkg) return 'cancelled'
       if (!(await ensurePlaywright(root))) return 'cancelled'
+      const qpdf = opts.password ? await ensureQpdf() : null
+      if (opts.password && !qpdf) return 'cancelled'
       const { themeArg } = await themeFor(file, root)
       if (format === 'md') fs.mkdirSync(path.dirname(outPath), { recursive: true })
-      const args = exportArgs(pkg, root, file, format, outPath, themeArg, cfg().get('extraArgs'))
-      out.appendLine(`[Build with Slidev] ${file} → ${outPath}`)
-      out.appendLine(`$ node ${args.map(a => `"${a}"`).join(' ')}`)
-      const result = await runWithProgress(`${tag(opts)}${path.basename(file)} → ${fmt.name} 내보내는 중`, args, root)
+      const make = target => withExportSlot(storage, env => {
+        const args = exportArgs(pkg, root, file, format, target, themeArg, cfg().get('extraArgs'))
+        out.appendLine(`[Build with Slidev] ${file} → ${outPath}`)
+        out.appendLine(`$ node ${args.map(a => `"${a}"`).join(' ')}`)
+        return runWithProgress(`${tag(opts)}${path.basename(file)} → ${fmt.name} 내보내는 중`, args, root, undefined, env)
+      })
+      let failure = `${fmt.name} 내보내기에 실패했습니다.`
+      const result = !opts.password ? await make(outPath) : await withPlainPdf(async plain => {
+        const made = await make(plain)
+        if (made !== true) return made
+        failure = 'PDF 비밀번호 설정에 실패해 PDF 를 만들지 않았습니다.'
+        // 비밀번호는 프로세스 목록에 보이지 않게 명령 인자가 아니라 환경 변수로 넘긴다
+        const token = Buffer.from(JSON.stringify({ pkgDir: qpdf, input: plain, output: outPath }), 'utf8').toString('base64url')
+        return runWithProgress(`${tag(opts)}${path.basename(outPath)} 비밀번호 설정 중`, [encrypter, token], root, undefined, { OWS_PDF_PASSWORD: opts.password })
+      })
       if (result === 'cancelled') return 'cancelled'
-      if (!result) { if (!opts.batch) vscode.window.showErrorMessage(`Build with Slidev: ${fmt.name} 내보내기에 실패했습니다. 출력 창 Hossam Open with Slidev 를 확인하세요.`); return false }
-      if (opts.password) {
-        const encRes = await encryptPdf(outPath, opts.password, `${tag(opts)}${path.basename(outPath)} 비밀번호 설정 중`, root)
-        if (encRes === 'cancelled') return 'cancelled'
-        if (!encRes) { if (!opts.batch) vscode.window.showErrorMessage('Build with Slidev: PDF 비밀번호 설정에 실패해 암호화되지 않은 PDF 를 지웠습니다. 출력 창 Hossam Open with Slidev 를 확인하세요.'); return false }
-      }
+      if (!result) { if (!opts.batch) vscode.window.showErrorMessage(`Build with Slidev: ${failure} 출력 창 Hossam Open with Slidev 를 확인하세요.`); return false }
       if (opts.batch || opts.quiet) return outPath
       const shown = fmt.dir ? `${path.basename(outPath)} 폴더` : format === 'md' ? `${path.basename(path.dirname(outPath))} 폴더(md 와 슬라이드 PNG)` : path.basename(outPath)
       const pick = await vscode.window.showInformationMessage(`Build with Slidev: ${shown}${opts.password ? '(비밀번호 설정)' : ''} 를 만들었습니다.`, '열기', '폴더에서 보기')
@@ -960,13 +1006,14 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
   context.subscriptions.push(vscode.window.registerUriHandler({
     handleUri: async uri => {
       if (uri.path !== '/build') { vscode.window.showErrorMessage(`Build with Slidev: 알 수 없는 링크입니다 (${uri.path}).`); return }
-      const q = new URLSearchParams(uri.query)
+      const q = parseLink(uri.query)
       const format = q.get('format') || 'all'
       const fn = LINK_BUILDS[format]
       if (!fn) { vscode.window.showErrorMessage(`Build with Slidev: format 은 html · pdf · all 가운데 하나입니다 (${format}).`); return }
       const roots = (vscode.workspace.workspaceFolders || []).map(f => f.uri.fsPath)
-      const inWorkspace = p => roots.some(r => { const rel = path.relative(r, p); return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel) })
-      const files = q.getAll('file').map(p => path.resolve(p))
+      const inWorkspace = p => roots.some(r => { const rel = path.relative(r, p); return rel !== '' && rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel) })
+      // 공백을 + 로 적은 링크도 받는다
+      const files = q.getAll('file').map(p => path.resolve(fs.existsSync(p) ? p : p.replace(/\+/g, ' ')))
       const rejected = files.filter(p => !/\.md$/i.test(p) || !inWorkspace(p) || !fs.existsSync(p))
       if (!files.length || rejected.length) {
         vscode.window.showErrorMessage(files.length ? `Build with Slidev: 열린 작업 폴더 안의 .md 파일이 아닙니다: ${rejected.join(', ')}` : 'Build with Slidev: 링크에 file 이 없습니다.')
@@ -1015,4 +1062,4 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
 
 function deactivate() { for (const s of sessions.values()) s.terminal.dispose(); sessions.clear() }
 
-module.exports = { activate, deactivate, lanAddresses, presentUrls, validPassword, randomPassword, qrSvg, findSlidevRoot, globToRegExp, matchesPatterns, frontmatterHasTheme, frontmatterTheme, hasTimeout, isPathLike, themeCandidates, catalogEntry, findLocalPackage, resolveTheme, findFreePort, waitForServer, cacheInit, cachedThemePath, runNpm, npmInstall, slidevPkgOk, slidevBin, localSlidevPkg, npmGlobalRoot, slidevPkgFromPath, detectGlobalSlidev, GLOBAL_PKGS, CATALOG, themePlan, EXPORTS, exportArgs, themePath, shellCommand, shellEnv, killTree, foreignHtml, foreignPngDir, PW_PKG, hasPlaywright, QPDF_PKG, qpdfDir, installQpdf }
+module.exports = { activate, deactivate, lanAddresses, presentUrls, validPassword, randomPassword, qrSvg, findSlidevRoot, globToRegExp, matchesPatterns, frontmatterTheme, isPathLike, themeCandidates, catalogEntry, findLocalPackage, resolveTheme, findFreePort, waitForServer, cacheInit, cachedThemePath, runNpm, npmInstall, slidevPkgOk, slidevBin, localSlidevPkg, npmGlobalRoot, slidevPkgFromPath, detectGlobalSlidev, GLOBAL_PKGS, CATALOG, themePlan, EXPORTS, exportArgs, entryArg, withExportSlot, withPlainPdf, blockedOutput, parseLink, themePath, shellCommand, shellEnv, killTree, foreignHtml, foreignPngDir, PW_PKG, hasPlaywright, QPDF_PKG, qpdfDir, installQpdf }

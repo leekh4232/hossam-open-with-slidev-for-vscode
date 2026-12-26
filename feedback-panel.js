@@ -36,7 +36,7 @@ a{color:var(--vscode-textLink-foreground)}
 <label for="title">제목</label>
 <input id="title" maxlength="${F.TITLE_MAX}" placeholder="한 줄로 줄인 제목" required>
 <label for="body">내용</label>
-<textarea id="body" placeholder="무엇을 하다가 어떤 점이 불편했는지 적어 주세요."></textarea>
+<textarea id="body" maxlength="60000" placeholder="무엇을 하다가 어떤 점이 불편했는지 적어 주세요."></textarea>
 <p class="muted">함께 보내는 정보(이것뿐입니다): ${esc(about)}</p>
 <section id="login" hidden>
 <p>GitHub 로그인이 필요합니다. 브라우저에서 열린 페이지에 이 코드를 입력하고 허용하면 이어서 보냅니다.</p>

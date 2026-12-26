@@ -123,7 +123,7 @@ Slidev는 이렇게 찾습니다.
 - **Hossam Open with Slidev**와 같은 Slidev(프로젝트의 `@slidev/cli`, 없으면 전역)로 `slidev export --format <형식> --output <결과>`를 실행합니다. 테마도 같은 규칙으로 정합니다. 프런트매터의 `exportFilename`보다 위 표의 이름이 우선합니다.
 - **Playwright가 필요합니다.** Slidev는 브라우저로 슬라이드를 찍어 내보내므로 `playwright-chromium`이 필요합니다. 프로젝트에 있으면 그것을, 없으면 전역(`npm -g`)에서 찾습니다. 그것도 없으면 확장은 설치하지 않고, 터미널에서 `npm install -g playwright-chromium`을 직접 실행하라는 알림을 띄웁니다(Chromium도 함께 받아 수백 MB, 수 분 걸릴 수 있음). 알림의 **터미널 열기** · **명령 복사** · **설치 확인**은 Slidev 설치 알림과 같습니다. 전역 하나로 모든 프로젝트에서 씁니다.
 - `slides-png/` 폴더는 내보낼 때마다 비우고 다시 만듭니다. PNG가 아닌 파일이 들어 있으면 먼저 묻습니다. PDF · PPTX는 같은 이름 파일을 덮어씁니다.
-- 내보내는 동안 우측 하단 알림에 경과 시간이 보이고 거기서 취소할 수 있습니다. 출력 창 **Hossam Open with Slidev**은 자동으로 열리지 않고(Slidev 출력은 거기에 쌓이며, 실패했을 때만 자동으로 열립니다) 끝나면 **열기** · **폴더에서 보기** 버튼이 나옵니다. HTML · PDF 등 서로 다른 형식은 동시에 내보낼 수 있습니다.
+- 내보내는 동안 우측 하단 알림에 경과 시간이 보이고 거기서 취소할 수 있습니다. 출력 창 **Hossam Open with Slidev**은 자동으로 열리지 않고(Slidev 출력은 거기에 쌓이며, 실패했을 때만 자동으로 열립니다) 끝나면 **열기** · **폴더에서 보기** 버튼이 나옵니다. 다른 파일이나 다른 형식은 동시에 내보낼 수 있습니다.
 
 #### PDF 비밀번호
 
@@ -132,7 +132,7 @@ Slidev는 이렇게 찾습니다.
 - **비밀번호 정하기**: 설정 `openWithSlidev.pdfPassword`에 값이 있으면 그 값을 씁니다. 비어 있으면 실행할 때 입력 창이 떠서 비밀번호를 받습니다. 입력 창을 닫으면 아무것도 만들지 않습니다.
 - **여러 파일**: md를 여러 개 선택해 실행하면 비밀번호는 처음에 한 번만 정하고 선택한 파일 모두에 씁니다.
 - **일반 PDF 메뉴**: `PDF (.pdf)`와 `HTML + PDF 일괄 빌드` 메뉴는 설정에 비밀번호가 있어도 암호화하지 않습니다.
-- **암호화 방식**: Slidev는 PDF에 비밀번호를 걸지 못해, 내보낸 PDF를 [qpdf](https://github.com/qpdf/qpdf)로 AES-256 암호화합니다. 처음 한 번 `@neslinesli93/qpdf-wasm`를 전역 저장소(`globalStorage/leekh.open-with-slidev/tools`)에 내려받습니다(시스템에 qpdf를 깔 필요 없음). 비밀번호를 거는 데 실패하면 암호화되지 않은 PDF를 남기지 않습니다.
+- **암호화 방식**: Slidev는 PDF에 비밀번호를 걸지 못해, 내보낸 PDF를 [qpdf](https://github.com/qpdf/qpdf)로 AES-256 암호화합니다. 처음 한 번 `@neslinesli93/qpdf-wasm`를 전역 저장소(`globalStorage/leekh.open-with-slidev/tools`)에 내려받습니다(시스템에 qpdf를 깔 필요 없음). 암호화를 마친 PDF만 결과 자리에 쓰므로, 실패하거나 취소하면 이전 PDF가 그대로 있고 암호화되지 않은 PDF는 남지 않습니다.
 - 설정에 적은 비밀번호는 `settings.json`에 평문으로 저장됩니다.
 
 #### 일괄 빌드
@@ -190,7 +190,7 @@ node $cli build slides.md
 - 설정은 VS Code 사용자 `settings.json` → md 위쪽의 가장 가까운 `.vscode/settings.json` → `--set` 순서로 읽고, 뒤의 것이 앞의 것을 덮어씁니다. 그 `.vscode` 폴더가 있는 곳을 작업 폴더로 봅니다.
 - 만든 파일의 경로를 표준 출력에 한 줄씩 찍고, 진행 로그는 표준 오류로 냅니다. 하나라도 실패하면 종료 코드 1, 명령을 잘못 쓰면 2로 끝납니다.
 - 실패한 파일은 `❌ 파일 이름: 무엇이 실패했는지: 원인` 한 줄로 알리고 다음 파일로 넘어갑니다. 원인은 Slidev · npm이 낸 오류 줄에서 가져오며, 전체 출력은 그 위에 그대로 남습니다. 예: `❌ slides.md: HTML 빌드에 실패했습니다: The theme "slidev-theme-xyz" was not found and cannot prompt for installation`
-- `Ctrl+C`로 중단하면 돌던 Slidev를 함께 끝내고 종료 코드 130으로 끝납니다. 비밀번호를 걸기 전의 PDF는 지워서, 암호화되지 않은 PDF가 남지 않습니다.
+- `Ctrl+C`로 중단하면 돌던 Slidev를 함께 끝내고 종료 코드 130으로 끝납니다. 비밀번호를 걸던 중이면 이전 PDF가 그대로 있고, 암호화되지 않은 PDF는 남지 않습니다.
 
 ### 도움말
 
@@ -304,7 +304,7 @@ layout: cover
 
 - 캐시 위치는 VS Code의 익스텐션 전역 저장소(`globalStorage/leekh.open-with-slidev/themes`)이며, 명령 팔레트의 **Hossam Open with Slidev for VSCode: 내장 테마 미리 내려받기**로 여러 개를 한 번에 받아 둘 수 있습니다(오프라인 강의 전에 유용). 내려받는 동안 알림에 경과 시간과 받은 패키지 수가, 출력 창 **Hossam Open with Slidev**에 npm 출력이 보이고, 알림에서 취소할 수 있습니다.
 - 일부 테마(purplin, light-icons, unicorn, zhozhoba)는 Slidev 전체를 의존성으로 끌어와 캐시가 수백 MB가 됩니다. 처음 내려받을 때 수 분 걸릴 수 있습니다.
-- 목록에 없는 테마는 Slidev가 터미널에서 설치 여부를 묻는 기존 방식대로 동작하고, `openWithSlidev.defaultThemePath`로 경로나 npm 이름을 직접 지정할 수도 있습니다. 프런트매터의 테마가 프로젝트에도 내장 목록에도 없으면 실행 전에 경고를 띄웁니다(npm에 없는 이름이면 Slidev 설치가 404로 실패합니다).
+- 목록에 없는 테마는 Slidev가 터미널에서 설치 여부를 묻는 기존 방식대로 동작하고, `openWithSlidev.defaultThemePath`로 경로나 npm 이름을 직접 지정할 수도 있습니다. 경로(`./`, `themes/x`, `@/themes/x`)와 `theme: none`은 Slidev에 그대로 맡깁니다. 프런트매터의 테마 이름이 프로젝트에도 내장 목록에도 없으면 실행 전에 경고를 띄웁니다(npm에 없는 이름이면 Slidev 설치가 404로 실패합니다).
 
 ## 테마 매뉴얼
 
@@ -361,7 +361,7 @@ sidebar: true      # 생략하면 켬
 1. 파일이 `filePatterns`에 맞는지 확인하고, 수정 중이면 저장합니다.
 2. 프로젝트 루트를 정합니다. `projectRoot` 설정 → 자동 탐색 → 워크스페이스 폴더 → 파일 폴더 순입니다. 같은 파일의 서버가 아직 시작 중이면 새로 띄우지 않고 그 터미널을 보여 줍니다. 다른 파일의 서버는 그대로 둡니다.
 3. 쓸 Slidev를 정합니다. 루트(또는 위쪽)의 `node_modules/@slidev/cli`가 있으면 그것, 없으면 전역 Slidev입니다. 전역은 `slidevPath` 설정 → `npm root -g` → PATH 순으로 찾아 설정에 기록하고, 없으면 터미널에서 `npm install -g`로 직접 설치하라고 알립니다(설치 확인을 누르면 다시 찾습니다).
-4. `port`부터 1씩 올리며 비어 있는 포트를 찾습니다. 같은 파일을 다시 띄울 때는 쓰던 포트를 이어받습니다. Slidev가 쓰는 Vite 캐시도 포트별 폴더(`@slidev/cli/node_modules/.vite/port-<포트>`)로 나눠, 동시에 띄운 덱끼리 캐시를 덮어쓰지 않게 합니다.
+4. `port`부터 1씩 올리며 비어 있는 포트를 찾습니다. 같은 파일을 다시 띄울 때는 쓰던 포트를 이어받습니다. Slidev가 쓰는 Vite 캐시도 포트별 폴더(`@slidev/cli/node_modules/.vite/port-<포트>`)로 나눠, 동시에 띄운 덱끼리 캐시를 덮어쓰지 않게 합니다. 관리자 권한으로 설치해 그 폴더에 쓸 수 없으면 `~/.open-with-slidev/vite/port-<포트>`를 씁니다.
 5. 테마를 정합니다. 프런트매터의 테마 이름이 프로젝트에 없고 내장 목록에 있으면 캐시에서, 프런트매터에 테마가 없으면 `defaultThemePath` 또는 `defaultTheme`에서 가져와 `--theme`로 넘깁니다.
 6. 루트에서 `command`(`${slidev}`는 3번의 실행 파일, `${file}`은 상대 경로)에 `--port`, `--open`(브라우저 모드), `--remote <비밀번호>`(태블릿 발표), `--theme`(필요할 때), `extraArgs`를 붙여 터미널에서 실행합니다. 터미널에는 확장에 든 실행기(`launch.js`)를 부르는 한 줄만 보내고, 실행기가 배너를 찍은 뒤 그 명령을 같은 터미널에서 돌립니다.
 7. 서버가 HTTP 응답을 줄 때까지(최대 5분) 경과 시간 알림을 보여 준 뒤 미리보기와 발표자 모드를 엽니다. 태블릿 발표는 미리보기 대신 청중용 · 발표자용 접속 주소와 QR 코드를 보여 주는 패널을 엽니다. 서버가 뜨기 전에 Slidev 명령이 끝나면(테마 설치 실패, 문법 오류 등) 기다리지 않고 종료 코드와 함께 바로 알립니다.
@@ -382,14 +382,14 @@ code --install-extension open-with-slidev-<버전>.vsix
 
 ## 개발
 
-빌드 도구 없이 순수 JavaScript로 되어 있습니다. 파일은 `package.json`(메뉴·설정 정의), `extension.js`(동작), `cli.js`(명령줄 빌드, `extension.js`의 함수를 불러 씁니다), `feedback.js`(불편한 점 보내기의 로그인과 이슈 등록)와 `feedback-panel.js`(그 화면), `mcp-cleanup.js`(0.17 이하가 Claude Code · Codex에 넣은 등록을 치움), `plugin/server/`(확장과 명령줄이 함께 쓰는 코드), `docs/`(소개 페이지, GitHub Pages로 게시)입니다. `hossam` 테마는 별도 저장소 [slidev-themes](https://github.com/leekh4232/slidev-themes)에 있습니다.
+빌드 도구 없이 순수 JavaScript로 되어 있습니다. 파일은 `package.json`(메뉴·설정 정의), `extension.js`(동작), `cli.js`(명령줄 빌드, `extension.js`의 함수를 불러 씁니다), `feedback.js`(불편한 점 보내기의 로그인과 이슈 등록)와 `feedback-panel.js`(그 화면), `mcp-cleanup.js`(0.17 이하가 Claude Code · Codex에 넣은 등록을 치움), `plugin/server/`(확장과 명령줄이 함께 쓰는 코드)입니다. 소개 페이지와 사용법은 [hossam-main](https://github.com/leekh4232/hossam-main) 저장소에 있습니다. `hossam` 테마는 별도 저장소 [slidev-themes](https://github.com/leekh4232/slidev-themes)에 있습니다.
 
-`plugin/server/`에 든 파일은 `build-html.js`(HTML 한 파일 빌더, 다른 형식은 `slidev export`를 그대로 씁니다), `encrypt.js`(PDF 비밀번호), `vite-cache.js`(동시에 띄운 덱의 Vite 캐시를 나누는 보정), `glob-fix.js`(경로에 대괄호가 있을 때 Slidev가 컴포넌트를 찾게 하는 보정), `percent-fix.js`(경로에 `%`가 있을 때 슬라이드가 열리게 하는 보정), `export-timeout.js`(내보내기의 대기 시간을 늘리는 보정), `themes.json`(내장 테마 목록)입니다. 같은 코드의 사본이 [Hossam Open with Slidev for AI](https://github.com/leekh4232/hossam-open-with-slidev-for-ai) 저장소에도 있습니다.
+`plugin/server/`에 든 파일은 `build-html.js`(HTML 한 파일 빌더, 다른 형식은 `slidev export`를 그대로 씁니다), `encrypt.js`(PDF 비밀번호), `vite-cache.js`(동시에 띄우거나 내보내는 덱의 Vite 캐시를 나누는 보정), `claims.js`(여러 창과 명령줄이 캐시와 npm을 하나씩 쓰게 하는 기록), `glob-fix.js`(경로에 대괄호가 있을 때 Slidev가 컴포넌트를 찾게 하는 보정), `percent-fix.js`(경로에 `%`가 있을 때 슬라이드가 열리게 하는 보정), `export-timeout.js`(내보내기의 대기 시간을 늘리는 보정), `themes.json`(내장 테마 목록)입니다. 같은 코드의 사본이 [Hossam Open with Slidev for AI](https://github.com/leekh4232/hossam-open-with-slidev-for-ai) 저장소에도 있습니다.
 
 ```bash
 npm install                                   # 패키징 도구(@vscode/vsce) 설치
 node -e "require('./extension.js')"            # 문법 확인
-node --test test/                             # 불편한 점 보내기, 이전 등록 정리, HTML 빌드, 셸 문법이나 `%`가 든 파일 이름 시험 (가짜 서버와 임시 폴더만 씀. HTML 빌드는 전역 Slidev 필요)
+node --test test/*.js                         # 불편한 점 보내기, 이전 등록 정리, HTML 빌드, 셸 문법이나 `%`가 든 파일 이름, 테마 찾기, 내보내기 시간 제한, 비밀번호 PDF 시험 (가짜 서버와 임시 폴더만 씀. HTML 빌드는 전역 Slidev 필요)
 npx vsce package --no-dependencies            # .vsix 만들기
 ```
 

@@ -35,30 +35,18 @@ test('Windows 명령은 cmd 의 환경 변수로 경로를 넘김', () => {
 test('내보내기는 이름을 인자 하나로 넘김', () => {
   const root = path.resolve('/deck'), file = path.join(root, NAME)
   const args = ext.exportArgs('/pkg', root, file, 'pdf', file + '.pdf', '/t [1]')
-  assert.deepStrictEqual(args.slice(-10), ['export', NAME, '--format', 'pdf', '--output', file + '.pdf', '--timeout', '120000', '--theme', '/t [1]'])
-  assert.strictEqual(args[0], '-r')
-  for (const [extra, timeout] of [['--timeout 5000', '5000'], ['--log info --timeout=7000 --remote', '7000'], ['--log info', '120000'], [undefined, '120000']]) {
+  assert.deepStrictEqual(args.slice(-8), ['export', NAME, '--format', 'pdf', '--output', file + '.pdf', '--theme', '/t [1]'])
+  assert.deepStrictEqual(args.filter((_, i) => args[i - 1] === '-r').map(f => path.basename(f)), ['export-timeout.js', 'vite-cache.js', 'glob-fix.js', 'percent-fix.js'])
+  for (const [extra, timeout] of [['--timeout 5000', '5000'], ['--log info --timeout=7000 --remote', '7000'], ['--log info', undefined], [undefined, undefined]]) {
     const list = ext.exportArgs('/pkg', root, file, 'pdf', 'o.pdf', '', extra)
-    assert.strictEqual(list[list.indexOf('--timeout') + 1], timeout, extra)
+    assert.strictEqual(list[list.indexOf('--timeout') + 1 || list.length], timeout, extra)
   }
 })
 
-test('export: 바로 아래에 숫자로 적은 timeout 만 덱의 제한으로 봄', () => {
-  const has = (front) => [front, front.replace(/\n/g, '\r\n')].map(f => ext.hasTimeout(`---\n${f}\n---\n`))
-  for (const front of ['export:\n  format: pdf\n  timeout: 60000', 'export: # 설명\n\n# 설명\n    timeout: 6e4 # 1분', 'export: { timeout: 60000 }', 'export: {\n  a: { b: 1 },\n  timeout: 60000, # 1분\n}', 'export: {"timeout":60000}', '"export":\n  "timeout": 0']) assert.deepStrictEqual(has(front), [true, true], front)
-  for (const front of ['title: x', 'export.timeout: 5000', 'timeout: 5000', 'monaco:\n  timeout: 5000', 'export:\n  format: pdf\nmonaco: { timeout: 5000 }', 'export:\n  a:\n    timeout: 5000', 'export: { a: { timeout: 5000 } }', 'export:\n  # timeout: 5000\n  format: pdf', 'export: { load-timeout: 5000 }', 'export:\n  timeout:', 'export:\n  timeout: \'5000\'', 'info: |\n  export:\n    timeout: 5000']) assert.deepStrictEqual(has(front), [false, false], front)
-})
-
-test('내보내기 제한은 extraArgs, 덱, 기본값 순서로 정함', t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'export-timeout-'))
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
-  const file = path.join(root, 'a.md')
-  const limit = extra => { const list = ext.exportArgs('/pkg', root, file, 'pdf', 'o.pdf', '', extra); const i = list.indexOf('--timeout'); return i < 0 ? null : list[i + 1] }
-  fs.writeFileSync(file, '---\nexport:\n  timeout: 300000\n---\n')
-  assert.strictEqual(limit(''), null)   // 넘기지 않아야 Slidev 가 덱의 값을 쓴다
-  assert.strictEqual(limit('--timeout 5000'), '5000')
-  fs.writeFileSync(file, '---\nexport.timeout: 5000\n---\n')
-  assert.strictEqual(limit(''), '120000')
+test('- 로 시작하는 이름은 옵션으로 읽히지 않게 넘김', () => {
+  const root = path.resolve('/deck')
+  assert.strictEqual(ext.entryArg(root, path.join(root, '-a.md')), './-a.md')
+  assert.strictEqual(ext.entryArg(root, path.join(root, 'a.md')), 'a.md')
 })
 
 test('Windows 테마 경로만 / 로 바꿈', () => {

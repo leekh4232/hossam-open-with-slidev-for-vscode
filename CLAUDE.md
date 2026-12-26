@@ -8,7 +8,7 @@
 | `cli.js` | 명령줄 빌드 |
 | `mcp-cleanup.js` | 0.17 이하가 Claude Code · Codex에 넣은 MCP 등록을 치움. 없앨 때는 `package.json`의 `onStartupFinished`와 `feedback.js`의 `withLock` 내보내기도 함께 지움 |
 | `feedback.js` · `feedback-panel.js` | 불편한 점 보내기 |
-| `plugin/server/` | 확장과 `cli.js`가 함께 쓰는 코드. HTML 빌더 `build-html.js`, PDF 비밀번호 `encrypt.js`, Slidev 보정 `glob-fix.js` · `percent-fix.js` · `export-timeout.js` · `vite-cache.js`, 테마 목록 `themes.json` |
+| `plugin/server/` | 확장과 `cli.js`가 함께 쓰는 코드. HTML 빌더 `build-html.js`, PDF 비밀번호 `encrypt.js`, Slidev 보정 `glob-fix.js` · `percent-fix.js` · `export-timeout.js` · `vite-cache.js`, 여러 프로세스가 자원을 나누는 기록 `claims.js`, 테마 목록 `themes.json` |
 
 이 확장에는 AI 연결(MCP) 기능을 넣지 않습니다. AI로 쓰려면 사용자가 AI 버전을 따로 설치합니다(2026-12-24 주인 결정). AI 버전은 별도 저장소 **hossam-open-with-slidev-for-ai**(https://github.com/leekh4232/hossam-open-with-slidev-for-ai)에 있습니다.
 

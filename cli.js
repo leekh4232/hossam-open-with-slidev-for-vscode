@@ -134,7 +134,10 @@ function causeOf(lines, code) {
 }
 
 let current = null      // 돌고 있는 자식 프로세스 (중단할 때 함께 끝낸다)
-let plainPdf = null     // 아직 암호화하지 않은 PDF 경로 (중단 · 실패하면 지운다)
+let plainPdf = null     // 암호화하기 전의 PDF 가 든 임시 폴더 (중단하면 지운다)
+
+/** npm 설치를 중단할 때 함께 끝낼 자식으로 둔다. */
+const onSpawn = child => { current = child; child.on('close', () => { if (current === child) current = null }) }
 
 /** `node <args>` 를 cwd 에서 돌린다. 출력은 표준 오류로 흘리고 onLine(줄) 로도 준다. 성공하면 null, 실패하면 원인 한 줄(causeOf).
  *  stdin 은 닫아 둔다: Slidev 가 테마 설치 여부 등을 물으며 멈추지 않게. detached(POSIX): 중단할 때 프로세스 그룹째 끝내기 위해. */
@@ -190,7 +193,7 @@ async function buildFile(file, options) {
     themeArg = ext.cachedThemePath(themesDir, plan.entry.pkg)
     if (!themeArg) {
       log(`⬇️ 테마 '${plan.entry.name}' 내려받는 중 (처음 한 번)`)
-      await ext.npmInstall(themesDir, [plan.entry.pkg]).catch(e => { throw new Error(`테마 '${plan.entry.name}' 를 내려받지 못했습니다: ${e.message}`) })
+      await ext.npmInstall(themesDir, [plan.entry.pkg], { onSpawn }).catch(e => { throw new Error(`테마 '${plan.entry.name}' 를 내려받지 못했습니다: ${e.message}`) })
       themeArg = ext.cachedThemePath(themesDir, plan.entry.pkg)
       if (!themeArg) throw new Error(`테마 '${plan.entry.name}' 를 내려받지 못했습니다`)
     }
@@ -199,6 +202,8 @@ async function buildFile(file, options) {
 
   const made = []
   for (const format of steps) {
+    const blocked = ext.blockedOutput(format, format === 'html' ? file.replace(/\.md$/i, '.html') : ext.EXPORTS[format].out(file))
+    if (blocked) throw new Error(blocked)
     if (format === 'html') {
       const outFile = file.replace(/\.md$/i, '.html')
       if (!options.force && ext.foreignHtml(outFile)) throw new Error(`${path.basename(outFile)} 가 이미 있고 Slidev 로 만든 파일이 아닙니다. 덮어쓰려면 --force`)
@@ -215,50 +220,46 @@ async function buildFile(file, options) {
     if (fmt.dir && !options.force && ext.foreignPngDir(outPath)) throw new Error(`${path.basename(outPath)} 폴더에 PNG 가 아닌 파일이 있습니다. 폴더를 비우고 다시 만들려면 --force`)
     if (format === 'md') fs.mkdirSync(path.dirname(outPath), { recursive: true })
     log(`📝 ${file} → ${outPath}`)
-    if (password) plainPdf = outPath   // 여기서부터 암호화가 끝날 때까지, 중단되면 이 파일을 지운다
-    await must(`${fmt.name} 내보내기에 실패했습니다`, ext.exportArgs(pkg, root, file, format, outPath, themeArg, get('extraArgs')), root).catch(e => { plainPdf = null; throw e })
-    if (password) {
-      // 암호화하지 못하면 암호 안 걸린 PDF 를 남기지 않는다
-      try {
-        let qpdf = ext.qpdfDir(toolsDir)
-        if (!qpdf) {
-          log('⬇️ PDF 비밀번호 도구(qpdf) 내려받는 중 (처음 한 번)')
-          await ext.installQpdf(toolsDir).catch(e => { throw new Error(`PDF 비밀번호 도구(qpdf)를 내려받지 못했습니다: ${e.message}`) })
-          qpdf = ext.qpdfDir(toolsDir)
-          if (!qpdf) throw new Error('PDF 비밀번호 도구(qpdf)를 내려받지 못했습니다')
-        }
-        const token = Buffer.from(JSON.stringify({ pkgDir: qpdf, input: outPath, output: outPath }), 'utf8').toString('base64url')
-        await must('PDF 비밀번호 설정에 실패했습니다', [path.join(__dirname, 'plugin', 'server', 'encrypt.js'), token], root, { OWS_PDF_PASSWORD: password })
-        plainPdf = null
-      } catch (e) {
-        dropPlainPdf()
-        throw new Error(`${e.message} (암호화되지 않은 PDF 는 지웠습니다)`)
+    const make = target => ext.withExportSlot(storage, env => must(`${fmt.name} 내보내기에 실패했습니다`, ext.exportArgs(pkg, root, file, format, target, themeArg, get('extraArgs')), root, env))
+    if (!password) await make(outPath)
+    else {
+      let qpdf = ext.qpdfDir(toolsDir)
+      if (!qpdf) {
+        log('⬇️ PDF 비밀번호 도구(qpdf) 내려받는 중 (처음 한 번)')
+        await ext.installQpdf(toolsDir, { onSpawn }).catch(e => { throw new Error(`PDF 비밀번호 도구(qpdf)를 내려받지 못했습니다: ${e.message}`) })
+        qpdf = ext.qpdfDir(toolsDir)
+        if (!qpdf) throw new Error('PDF 비밀번호 도구(qpdf)를 내려받지 못했습니다')
       }
+      await ext.withPlainPdf(async plain => {
+        plainPdf = path.dirname(plain)
+        await make(plain)
+        const token = Buffer.from(JSON.stringify({ pkgDir: qpdf, input: plain, output: outPath }), 'utf8').toString('base64url')
+        await must('PDF 비밀번호 설정에 실패했습니다', [path.join(__dirname, 'plugin', 'server', 'encrypt.js'), token], root, { OWS_PDF_PASSWORD: password })
+      })
     }
     made.push(outPath)
   }
   return made
 }
 
-/** 암호화하지 않은 PDF 가 남아 있으면 지운다. 지웠으면 true. */
+/** 암호화하지 않은 PDF 가 든 임시 폴더가 남아 있으면 지운다. */
 function dropPlainPdf() {
-  if (!plainPdf) return false
-  try { fs.rmSync(plainPdf, { force: true }) } catch { /* 없으면 그만 */ }
-  plainPdf = null
-  return true
+  try { if (plainPdf) fs.rmSync(plainPdf, { recursive: true, force: true, maxRetries: 5 }) } catch { /* 윈도우: 끝나는 중인 Slidev 가 아직 쥐고 있음 */ }
 }
 /** Ctrl+C · 종료 신호: 자식 프로세스를 끝내고, 암호화하지 않은 PDF 를 남기지 않는다. */
 for (const [signal, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]]) {
   process.on(signal, () => {
     if (current) ext.killTree(current)
-    log(`\n❌ 중단했습니다 (${signal}).${dropPlainPdf() ? ' 암호화되지 않은 PDF 는 지웠습니다.' : ''} 만들던 파일은 완성되지 않았을 수 있습니다`)
+    dropPlainPdf()
+    log(`\n❌ 중단했습니다 (${signal}). 만들던 파일은 완성되지 않았을 수 있습니다`)
     process.exit(code)
   })
 }
 /** 어디서도 잡지 못한 오류: 스택 대신 한 줄로 알리고 1 로 끝낸다. */
 for (const event of ['uncaughtException', 'unhandledRejection']) {
   process.on(event, e => {
-    log(`❌ 예기치 못한 오류: ${e && e.message || e}${dropPlainPdf() ? ' (암호화되지 않은 PDF 는 지웠습니다)' : ''}`)
+    dropPlainPdf()
+    log(`❌ 예기치 못한 오류: ${e && e.message || e}`)
     process.exit(1)
   })
 }

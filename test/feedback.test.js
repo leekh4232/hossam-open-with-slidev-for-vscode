@@ -1,4 +1,4 @@
-// 「불편한 점 보내기」의 로그인, 갱신, 결과를 모를 때를 가짜 서버로 시험한다. GitHub 에는 연결하지 않는다: node --test test/
+// 「불편한 점 보내기」의 로그인, 갱신, 결과를 모를 때를 가짜 서버로 시험한다. GitHub 에는 연결하지 않는다: node --test test/feedback.test.js
 const { test, before, beforeEach, after } = require('node:test')
 const assert = require('node:assert')
 const fs = require('fs')
