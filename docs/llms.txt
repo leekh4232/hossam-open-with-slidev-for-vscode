@@ -34,6 +34,7 @@
 
 - [README (전체 설명 · 설정 · 동작 순서)](https://raw.githubusercontent.com/leekh4232/hossam-open-with-slidev-for-vscode/main/README.md): 사용법, 내장 테마 목록, 설정, 빌드 규칙
 - [소개 페이지](https://open-with-slidev.hossam.kr/): 기능 요약
+- [사용법 매뉴얼](https://open-with-slidev.hossam.kr/manual.html): 설치, 화면 둘러보기, 실습 8개, 기능별 사용법, 문제 해결을 실제 화면 그림과 함께 설명
 
 ## Optional
 

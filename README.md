@@ -10,6 +10,8 @@
 
 🌐 **소개 페이지 · [open-with-slidev.hossam.kr](https://open-with-slidev.hossam.kr/)**
 
+📖 **그림으로 따라 하는 사용법 · [open-with-slidev.hossam.kr/manual.html](https://open-with-slidev.hossam.kr/manual.html)**
+
 **AI에게 말로 시켜 슬라이드를 만들려면 별도 제품 [Hossam Open with Slidev for AI](https://leekh4232.github.io/hossam-open-with-slidev-for-ai/)를 따로 설치해야 합니다.** 이 확장만으로는 AI 프로그램에 연결되지 않습니다. 자세한 조건은 [AI로 쓰려면](#ai로-쓰려면)에 있습니다.
 
 이 저장소에서 받던 Claude Code · Codex 플러그인(`open-with-slidev-for-claude` · `open-with-slidev-for-codex`)은 더 업데이트되지 않습니다. 새 설치 명령을 실행하면 옛 플러그인을 끌지 물어봅니다.
@@ -64,6 +66,8 @@ Slidev는 이렇게 찾습니다.
 - `openWithSlidev.command`를 바꾸면(예: `pnpm exec slidev "${file}"`) 그 명령을 그대로 씁니다.
 
 ## 사용법
+
+처음 쓴다면 [그림으로 따라 하는 사용법](https://open-with-slidev.hossam.kr/manual.html)에서 실습 파일을 받아 순서대로 따라 할 수 있습니다.
 
 1. 슬라이드 md 파일을 엽니다.
 2. 편집기 안에서 우클릭 → **Hossam Open with Slidev**. 탐색기에서 파일을 우클릭해도 됩니다.

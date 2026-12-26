@@ -39,6 +39,7 @@
 |:--|:--|
 | `README.md` | Marketplace와 GitHub에 보이는 설명. 배지, 할 수 있는 것, 사용법, 테마 목록, 설정 표, 동작 순서, 개발 |
 | `docs/index.html` | 확장 소개 페이지 https://open-with-slidev.hossam.kr (`docs/CNAME`). 한 페이지, 사이드바 없음 |
+| `docs/manual.html` · `docs/manual.css` | 그림으로 따라 하는 사용법 https://open-with-slidev.hossam.kr/manual.html. 그림은 `docs/img/manual/`(실제 화면만), 실습 파일은 `docs/files/slidev-practice.zip`. 메뉴 · 알림 · 설정 이름이 바뀌면 글과 그림을 함께 고칩니다 |
 | `docs/llms.txt` · `docs/robots.txt` · `docs/sitemap.xml` | AI · 크롤러용. `llms.txt`는 사이트 요약(마크다운)과 문서 링크. 각 html `<head>`에는 JSON-LD 구조화 데이터와 `llms.txt` 링크가 있습니다 |
 | `docs/style.css` · `base.css` · `tokens.css` | 소개 페이지 스타일. 색과 크기는 `tokens.css` |
 | `package.json` | 확장 설명(`description`, Marketplace 목록에 보임) · 설정 설명 · 드롭다운 설명(`enumDescriptions`) · 명령 이름 |

@@ -4,6 +4,11 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
+## [미배포]
+
+### 추가
+- 소개 페이지에 그림으로 따라 하는 [사용법 매뉴얼](https://open-with-slidev.hossam.kr/manual.html)과 실습 파일을 더했습니다.
+
 ## [0.18.1] - 2026-12-25
 
 ### 수정
