@@ -136,11 +136,11 @@ function causeOf(lines, code) {
 let current = null      // 돌고 있는 자식 프로세스 (중단할 때 함께 끝낸다)
 let plainPdf = null     // 아직 암호화하지 않은 PDF 경로 (중단 · 실패하면 지운다)
 
-/** command 를 cwd 에서 돌린다. 출력은 표준 오류로 흘리고 onLine(줄) 로도 준다. 성공하면 null, 실패하면 원인 한 줄(causeOf).
+/** `node <args>` 를 cwd 에서 돌린다. 출력은 표준 오류로 흘리고 onLine(줄) 로도 준다. 성공하면 null, 실패하면 원인 한 줄(causeOf).
  *  stdin 은 닫아 둔다: Slidev 가 테마 설치 여부 등을 물으며 멈추지 않게. detached(POSIX): 중단할 때 프로세스 그룹째 끝내기 위해. */
-function run(command, cwd, env, onLine) {
+function run(args, cwd, env, onLine) {
   return new Promise(resolve => {
-    const child = current = spawn(command, { cwd, shell: true, detached: process.platform !== 'win32', windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, NO_COLOR: '1', ...env } })
+    const child = current = spawn(process.execPath, args, { cwd, detached: process.platform !== 'win32', windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, NO_COLOR: '1', ...env } })
     const lines = []
     const take = chunk => { for (const l of chunk.toString().replace(/\x1b\[[0-9;]*m/g, '').split(/[\r\n]+/)) if (l.trim()) { lines.push(l); log(l); onLine?.(l) } }
     child.stdout.on('data', take); child.stderr.on('data', take)
@@ -205,7 +205,7 @@ async function buildFile(file, options) {
       log(`📝 ${file} → ${outFile}`)
       const token = Buffer.from(JSON.stringify({ entry: file, root, out: outFile, theme: themeArg, slidevPath: pkg }), 'utf8').toString('base64url')
       const skipped = []
-      await must('HTML 빌드에 실패했습니다', `node "${path.join(__dirname, 'plugin', 'server', 'build-html.js')}" ${token}`, root, {}, l => { if (l.startsWith('SKIPPED ')) skipped.push(l.slice(8)) })
+      await must('HTML 빌드에 실패했습니다', [path.join(__dirname, 'plugin', 'server', 'build-html.js'), token], root, {}, l => { if (l.startsWith('SKIPPED ')) skipped.push(l.slice(8)) })
       if (skipped.length) log(`⚠️ public 폴더 파일 ${skipped.length}개는 넣지 못했습니다 (위의 SKIPPED)`)
       made.push(outFile)
       continue
@@ -216,7 +216,7 @@ async function buildFile(file, options) {
     if (format === 'md') fs.mkdirSync(path.dirname(outPath), { recursive: true })
     log(`📝 ${file} → ${outPath}`)
     if (password) plainPdf = outPath   // 여기서부터 암호화가 끝날 때까지, 중단되면 이 파일을 지운다
-    await must(`${fmt.name} 내보내기에 실패했습니다`, ext.exportCommand(pkg, root, file, format, outPath, themeArg), root).catch(e => { plainPdf = null; throw e })
+    await must(`${fmt.name} 내보내기에 실패했습니다`, ext.exportArgs(pkg, root, file, format, outPath, themeArg), root).catch(e => { plainPdf = null; throw e })
     if (password) {
       // 암호화하지 못하면 암호 안 걸린 PDF 를 남기지 않는다
       try {
@@ -228,7 +228,7 @@ async function buildFile(file, options) {
           if (!qpdf) throw new Error('PDF 비밀번호 도구(qpdf)를 내려받지 못했습니다')
         }
         const token = Buffer.from(JSON.stringify({ pkgDir: qpdf, input: outPath, output: outPath }), 'utf8').toString('base64url')
-        await must('PDF 비밀번호 설정에 실패했습니다', `node "${path.join(__dirname, 'plugin', 'server', 'encrypt.js')}" ${token}`, root, { OWS_PDF_PASSWORD: password })
+        await must('PDF 비밀번호 설정에 실패했습니다', [path.join(__dirname, 'plugin', 'server', 'encrypt.js'), token], root, { OWS_PDF_PASSWORD: password })
         plainPdf = null
       } catch (e) {
         dropPlainPdf()

@@ -111,8 +111,10 @@ function cacheInit(cacheDir) {
 }
 function cachedThemePath(cacheDir, pkg) {
   const p = path.join(cacheDir, 'node_modules', pkg)
-  return fs.existsSync(path.join(p, 'package.json')) ? p : null
+  return fs.existsSync(path.join(p, 'package.json')) ? themePath(p) : null
 }
+/** --theme 로 넘길 경로. Slidev 는 "/" 가 있어야 경로로 보고, 없으면 npm 패키지 이름으로 읽어 "Invalid theme name" 으로 끝난다. */
+function themePath(p, platform = process.platform) { return platform === 'win32' ? p.replace(/\\/g, '/') : p }
 /** 자식 프로세스와 그 아래(npm → node …)를 모두 끝낸다. */
 function killTree(child) {
   if (process.platform === 'win32') exec(`taskkill /pid ${child.pid} /T /F`)
@@ -199,7 +201,7 @@ function resolveTheme(value, root) {
   const v = (value || '').trim()
   if (!v) return ''
   const abs = path.isAbsolute(v) ? v : path.resolve(root, v)
-  return fs.existsSync(abs) ? abs : v
+  return fs.existsSync(abs) ? themePath(abs) : v
 }
 
 /** 쓸 테마를 정한다 (확장과 명령줄 cli.js 공통). get(이름) 은 openWithSlidev.* 설정값.
@@ -233,10 +235,10 @@ const EXPORTS = {
   png: { name: 'PNG', out: f => f.replace(/\.md$/i, '-png'), dir: true },
   md: { name: 'Markdown', out: f => path.join(f.replace(/\.md$/i, '-md'), path.basename(f)) },
 }
-/** root 에서 돌릴 `slidev export` 명령. 덱이나 테마 경로에 대괄호가 있으면 glob-fix.js 를 먼저 읽혀 컴포넌트를 찾게 한다. */
-function exportCommand(pkg, root, file, format, outPath, themeArg) {
-  const fix = /[[\]]/.test(file + (themeArg || '')) ? `-r "${path.join(SHARED, 'glob-fix.js')}" ` : ''
-  return `node ${fix}"${slidevBin(pkg)}" export "${path.relative(root, file)}" --format ${format} --output "${outPath}"${themeArg ? ` --theme "${themeArg}"` : ''}`
+/** root 에서 node 에 넘길 `slidev export` 인자. 셸을 거치지 않아 이름에 든 $(…) · 백틱 · %PATH% 가 글자 그대로 남는다. 덱이나 테마 경로에 대괄호가 있으면 glob-fix.js 를 먼저 읽혀 컴포넌트를 찾게 한다. */
+function exportArgs(pkg, root, file, format, outPath, themeArg) {
+  const fix = /[[\]]/.test(file + (themeArg || '')) ? ['-r', path.join(SHARED, 'glob-fix.js')] : []
+  return [...fix, slidevBin(pkg), 'export', path.relative(root, file), '--format', format, '--output', outPath, ...(themeArg ? ['--theme', themeArg] : [])]
 }
 /** 같은 이름의 html 이 이미 있고 Slidev 로 만든 것이 아닌가 (덮어쓰기 전에 확인할 대상). */
 function foreignHtml(outFile) {
@@ -260,6 +262,30 @@ function installQpdf(toolsDir, opts = {}) {
   if (!fs.existsSync(path.join(toolsDir, '.npmrc'))) fs.writeFileSync(path.join(toolsDir, '.npmrc'), 'audit=false\nfund=false\nprogress=false\nfetch-retries=5\nfetch-timeout=600000\n')
   return runNpm(toolsDir, `install --loglevel=http "${QPDF_PKG}"`, opts)
 }
+
+// ---------- 미리보기 명령 (설정 command · extraArgs 가 셸 문법이라 launch.js 가 셸로 돌린다) ----------
+const PLACEHOLDER = /\$\{(file|root|slidev|theme)\}/g
+/** 명령의 ${file} 등을 환경 변수 참조로 바꾼다. 경로를 명령 글자에 넣으면 이름에 든 $(…) · 백틱 · %PATH% 를 셸이 실행하거나 바꾸지만,
+ *  변수에서 나온 값은 셸이 다시 해석하지 않는다. 따옴표 밖이면 큰따옴표로 감싸고, POSIX 의 작은따옴표 안이면 잠깐 닫는다. */
+function shellCommand(template, platform = process.platform) {
+  const win = platform === 'win32'
+  let quote = ''
+  // cmd 에서는 작은따옴표와 역슬래시가 보통 글자다
+  const tokens = new RegExp(`${PLACEHOLDER.source}|${win ? '"' : String.raw`\\.|["']`}`, 'g')
+  return template.replace(tokens, (m, name) => {
+    if (!name) {
+      const mark = quote === "'" ? m.slice(-1) : m   // 작은따옴표 안의 역슬래시는 다음 글자를 감싸지 않는다
+      if (mark === quote) quote = ''
+      else if (!quote && (mark === '"' || mark === "'")) quote = mark
+      return m
+    }
+    const ref = win ? `%${envName(name)}%` : `\${${envName(name)}}`
+    return quote === '"' ? ref : quote ? `'"${ref}"'` : `"${ref}"`
+  })
+}
+const envName = name => `OWS_${name.toUpperCase()}`
+/** shellCommand 가 참조하는 환경 변수. values = { file, root, slidev, theme } */
+function shellEnv(values) { return Object.fromEntries(Object.entries(values).map(([k, v]) => [envName(k), v])) }
 
 /** host 의 port 에 응답하는 서버가 있는가. 모든 주소(0.0.0.0)에 묶은 서버(태블릿 발표의 --remote)는 macOS 에서 아래 listen 검사에 걸리지 않아 접속해 본다. */
 function portAnswers(port, host) {
@@ -648,12 +674,11 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     if (!port) return fail(`포트 ${startPort} 부터 빈 포트가 없습니다. openWithSlidev.port 를 바꾸세요.`)
     const url = `http://localhost:${port}/`
     const rel = path.relative(root, file)
-    const command = template.replace(/\$\{file\}/g, rel).replace(/\$\{root\}/g, root).replace(/\$\{slidev\}/g, bin)
     const flags = [`--port ${port}`]
     if (previewIn === 'browser') flags.push('--open')
     if (remote) flags.push(`--remote ${remote}`)   // 같은 네트워크에서 접속 허용 + /presenter 비밀번호
     const { fm, themeArg, themeMissing } = await themeFor(file, root)
-    if (themeArg) flags.push(`--theme "${themeArg}"`)
+    if (themeArg) flags.push('--theme "${theme}"')
     // 터미널 배너에 보여 줄 테마 설명
     const themeLabel = fm
       ? (themeArg ? `${fm}  ${'(built-in, cached)'}` : isPathLike(fm) ? `${fm}  (folder, from frontmatter)` : `${fm}  (from frontmatter)`)
@@ -669,22 +694,32 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
       vscode.window.showWarningMessage(`Hossam Open with Slidev: 프런트매터의 theme '${themeMissing}' 가 프로젝트에 설치돼 있지 않고 내장 목록에도 없습니다. Slidev 가 터미널에서 npm 설치 여부를 묻고, npm 에 그 패키지가 없으면 실패합니다.${pathHint}`)
     }
 
-    const terminal = vscode.window.createTerminal({ name: `Slidev: ${path.basename(file)} :${port}`, cwd: root })
+    // 실행기가 끝나면 종료 코드를 적는 파일. 기다리는 동안만 있고, 없으면 실행기는 적지 않는다
+    const exitFile = path.join(os.tmpdir(), `open-with-slidev-${crypto.randomUUID()}.exit`)
+    const full = `${template} ${flags.join(' ')}`
+    const values = { file: rel, root, slidev: bin, theme: themeArg }
+    const info = { file: rel, root, port, busy, url, theme: themeLabel, preview: remote ? 'tablets (--remote)' : previewIn === 'browser' ? 'browser (--open)' : 'VS Code Simple Browser', command: shellCommand(full), env: shellEnv(values), shown: full.replace(PLACEHOLDER, (_, name) => values[name]), exitFile }
+    const host = remote && lanAddresses()[0]
+    if (host) info.present = presentUrls(host, port, remote)
+    // 터미널에는 실행기(launch.js) 한 줄만 보낸다. 실행기가 색이 입혀진 영어 배너(파일·루트·포트·테마·명령)를 찍고 같은 터미널에서 Slidev 명령을 돌린다.
+    // 실행기 경로와 정보는 환경 변수로 넘겨, 보내는 글자가 셸(bash·zsh·PowerShell·cmd)마다 다른 따옴표 규칙을 타지 않는다. 서버가 뜬 뒤에는 아무것도 보내지 않는다 (Slidev 가 키 입력을 단축키로 받는다).
+    const env = { OWS_LAUNCHER: launcher, OWS_INFO: Buffer.from(JSON.stringify(info), 'utf8').toString('base64url') }
+    const terminal = vscode.window.createTerminal({ name: `Slidev: ${path.basename(file)} :${port}`, cwd: root, env })
     sessions.set(file, { terminal, port, url, remote, pkgDirs })
     if (c.get('stopOnClose', true)) keepTab()
     terminal.show(previewIn === 'vscode')
-    // 터미널에는 실행기(launch.js) 한 줄만 보낸다. 실행기가 색이 입혀진 영어 배너(파일·루트·포트·테마·명령)를 찍고 같은 터미널에서 Slidev 명령을 돌린다.
-    // 인자는 base64url JSON 이라 셸(bash·zsh·PowerShell·cmd)마다 다른 따옴표 규칙을 타지 않는다. 서버가 뜬 뒤에는 아무것도 보내지 않는다 (Slidev 가 키 입력을 단축키로 받는다).
-    const full = `${command} ${flags.join(' ')}`
-    const info = { file: rel, root, port, busy, url, theme: themeLabel, preview: remote ? 'tablets (--remote)' : previewIn === 'browser' ? 'browser (--open)' : 'VS Code Simple Browser', command: full }
-    const host = remote && lanAddresses()[0]
-    if (host) info.present = presentUrls(host, port, remote)
-    const token = Buffer.from(JSON.stringify(info), 'utf8').toString('base64url')
     // 서버가 뜨기 전에 명령이 끝나면(테마 설치 실패, 문법 오류 …) 5분을 기다리지 않고 바로 알린다. 실행기는 Slidev 의 종료 코드를 그대로 돌려준다.
-    // 셸 통합이 켜진 터미널에서만 감지되고(VS Code 1.93+), 아니면 아래 대기 시간 초과로 넘어간다.
+    // 종료는 exitFile 로 안다. node 를 찾지 못해 실행기가 뜨지 못한 때는 셸 통합이 켜진 터미널(VS Code 1.93+)에서만 감지되고, 아니면 아래 대기 시간 초과로 넘어간다.
     let ended = null   // { exitCode }
+    const checkExit = () => {
+      let code = ''
+      try { code = fs.readFileSync(exitFile, 'utf8') } catch { /* 임시 폴더가 비워짐: 셸 통합이나 대기 시간 초과로 안다 */ }
+      if (code && !ended) ended = { exitCode: Number(code) }
+      return ended !== null
+    }
+    fs.writeFileSync(exitFile, '')
     const endSub = vscode.window.onDidEndTerminalShellExecution?.(e => { if (e.terminal === terminal && !ended) ended = { exitCode: e.exitCode } })
-    terminal.sendText(`node "${launcher}" ${token}`)
+    terminal.sendText('node -e "require(process.env.OWS_LAUNCHER)"')
 
     // 로딩 알림: 경과 시간을 1초마다 갱신하고, 취소하면 터미널을 닫는다
     const up = await vscode.window.withProgress(
@@ -694,7 +729,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
         const tickMsg = () => progress.report({ message: `Slidev 서버 시작 중 · 포트 ${port} · ${Math.round((Date.now() - t0) / 1000)}초` })
         tickMsg(); const timer = setInterval(tickMsg, 1000)
         // 터미널이 닫히면(직접 닫음, stopOnClose) 더 기다리지 않는다
-        return waitForServer(url, 300000, () => token.isCancellationRequested || ended !== null || sessions.get(file)?.terminal !== terminal).finally(() => clearInterval(timer))
+        return waitForServer(url, 300000, () => token.isCancellationRequested || checkExit() || sessions.get(file)?.terminal !== terminal).finally(() => { clearInterval(timer); fs.rmSync(exitFile, { force: true }) })
       })
     endSub?.dispose()
     if (ended) {   // 터미널은 오류 출력을 볼 수 있게 남겨 둔다
@@ -711,14 +746,14 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     if (c.get('openPresenter', false)) vscode.env.openExternal(vscode.Uri.parse(url + 'presenter/'))
   }
 
-  /** 자식 프로세스로 command 를 돌린다. 출력은 출력 창에, 경과 시간은 알림에 보여 주고 취소할 수 있다 (터미널과 달리 끝난 것을 안다).
+  /** 자식 프로세스로 `node <args>` 를 돌린다. 출력은 출력 창에, 경과 시간은 알림에 보여 주고 취소할 수 있다 (터미널과 달리 끝난 것을 안다).
    *  onLine(줄) 로 출력 줄을 받는다. env 는 자식 프로세스에 더할 환경 변수. 돌려주는 값: true(성공) · false(실패) · 'cancelled' */
-  const runWithProgress = (label, command, cwd, onLine, env) => vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: 'Build with Slidev', cancellable: true }, (progress, ctoken) => new Promise(resolve => {
+  const runWithProgress = (label, args, cwd, onLine, env) => vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: 'Build with Slidev', cancellable: true }, (progress, ctoken) => new Promise(resolve => {
     const t0 = Date.now()
     const tick = () => progress.report({ message: `${label} · ${Math.round((Date.now() - t0) / 1000)}초` })
     tick(); const timer = setInterval(tick, 1000)
-    // shell: 윈도우에서도 PATH 의 node·npx 를 찾기 위해. detached(POSIX): 취소할 때 프로세스 그룹째 끝내기 위해
-    const child = spawn(command, { cwd, shell: true, detached: process.platform !== 'win32', windowsHide: true, env: { ...process.env, NO_COLOR: '1', ...env } })
+    // detached(POSIX): 취소할 때 프로세스 그룹째 끝내기 위해
+    const child = spawn('node', args, { cwd, detached: process.platform !== 'win32', windowsHide: true, env: { ...process.env, NO_COLOR: '1', ...env } })
     const take = chunk => { for (const l of chunk.toString().replace(/\x1b\[[0-9;]*m/g, '').split(/[\r\n]+/)) if (l.trim()) { out.appendLine(l); onLine?.(l) } }
     child.stdout.on('data', take); child.stderr.on('data', take)
     const sub = ctoken.onCancellationRequested(() => killTree(child))
@@ -754,7 +789,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
       const token = Buffer.from(JSON.stringify({ entry: file, root, out: outFile, theme: themeArg, slidevPath: pkg }), 'utf8').toString('base64url')
       out.appendLine(`[Build with Slidev] ${file} → ${outFile}`)
       const skipped = []
-      const result = await runWithProgress(`${tag(opts)}${path.basename(file)} 빌드 중`, `node "${builder}" ${token}`, root, l => { if (l.startsWith('SKIPPED ')) skipped.push(l.slice(8)) })
+      const result = await runWithProgress(`${tag(opts)}${path.basename(file)} 빌드 중`, [builder, token], root, l => { if (l.startsWith('SKIPPED ')) skipped.push(l.slice(8)) })
       if (result === 'cancelled') return 'cancelled'
       if (!result) { if (!opts.batch) vscode.window.showErrorMessage('Build with Slidev: 빌드에 실패했습니다. 출력 창 Hossam Open with Slidev 를 확인하세요.'); return false }
       if (opts.batch || opts.quiet) return outFile
@@ -817,7 +852,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     const pkgDir = await ensureQpdf()
     if (!pkgDir) { drop(); return 'cancelled' }
     const token = Buffer.from(JSON.stringify({ pkgDir, input: pdf, output: pdf }), 'utf8').toString('base64url')
-    const res = await runWithProgress(label, `node "${encrypter}" ${token}`, root, undefined, { OWS_PDF_PASSWORD: password })
+    const res = await runWithProgress(label, [encrypter, token], root, undefined, { OWS_PDF_PASSWORD: password })
     if (res !== true) drop()
     return res
   }
@@ -842,10 +877,10 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
       if (!(await ensurePlaywright(root))) return 'cancelled'
       const { themeArg } = await themeFor(file, root)
       if (format === 'md') fs.mkdirSync(path.dirname(outPath), { recursive: true })
-      const command = exportCommand(pkg, root, file, format, outPath, themeArg)
+      const args = exportArgs(pkg, root, file, format, outPath, themeArg)
       out.appendLine(`[Build with Slidev] ${file} → ${outPath}`)
-      out.appendLine(`$ ${command}`)
-      const result = await runWithProgress(`${tag(opts)}${path.basename(file)} → ${fmt.name} 내보내는 중`, command, root)
+      out.appendLine(`$ node ${args.map(a => `"${a}"`).join(' ')}`)
+      const result = await runWithProgress(`${tag(opts)}${path.basename(file)} → ${fmt.name} 내보내는 중`, args, root)
       if (result === 'cancelled') return 'cancelled'
       if (!result) { if (!opts.batch) vscode.window.showErrorMessage(`Build with Slidev: ${fmt.name} 내보내기에 실패했습니다. 출력 창 Hossam Open with Slidev 를 확인하세요.`); return false }
       if (opts.password) {
@@ -965,4 +1000,4 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
 
 function deactivate() { for (const s of sessions.values()) s.terminal.dispose(); sessions.clear() }
 
-module.exports = { activate, deactivate, lanAddresses, presentUrls, validPassword, randomPassword, qrSvg, findSlidevRoot, globToRegExp, matchesPatterns, frontmatterHasTheme, frontmatterTheme, isPathLike, themeCandidates, catalogEntry, findLocalPackage, resolveTheme, findFreePort, waitForServer, cacheInit, cachedThemePath, runNpm, npmInstall, slidevPkgOk, slidevBin, localSlidevPkg, npmGlobalRoot, slidevPkgFromPath, detectGlobalSlidev, GLOBAL_PKGS, CATALOG, themePlan, EXPORTS, exportCommand, killTree, foreignHtml, foreignPngDir, PW_PKG, hasPlaywright, QPDF_PKG, qpdfDir, installQpdf }
+module.exports = { activate, deactivate, lanAddresses, presentUrls, validPassword, randomPassword, qrSvg, findSlidevRoot, globToRegExp, matchesPatterns, frontmatterHasTheme, frontmatterTheme, isPathLike, themeCandidates, catalogEntry, findLocalPackage, resolveTheme, findFreePort, waitForServer, cacheInit, cachedThemePath, runNpm, npmInstall, slidevPkgOk, slidevBin, localSlidevPkg, npmGlobalRoot, slidevPkgFromPath, detectGlobalSlidev, GLOBAL_PKGS, CATALOG, themePlan, EXPORTS, exportArgs, themePath, shellCommand, shellEnv, killTree, foreignHtml, foreignPngDir, PW_PKG, hasPlaywright, QPDF_PKG, qpdfDir, installQpdf }

@@ -1,12 +1,13 @@
 // Hossam Open with Slidev — terminal launcher.
-// The extension runs `node launch.js <base64url JSON>` in the terminal. This prints a short colored banner
+// The extension runs this in the terminal, with the launch info (base64url JSON) in OWS_INFO. This prints a short colored banner
 // (file, root, port, theme, preview, the exact command), then runs the Slidev command in the same terminal
 // with stdio inherited, so Slidev's own output, colors and keyboard shortcuts work as usual.
-// Exits with Slidev's exit code so the extension can tell when the server died before it answered.
+// Exits with Slidev's exit code, and writes it to info.exitFile so the extension can tell when the server died before it answered.
 const { spawn } = require('child_process')
+const fs = require('fs')
 const path = require('path')
 
-const info = JSON.parse(Buffer.from(process.argv[2] || '', 'base64url').toString('utf8'))
+const info = JSON.parse(Buffer.from(process.env.OWS_INFO || '', 'base64url').toString('utf8'))
 const color = process.stdout.isTTY && !process.env.NO_COLOR
 const c = (code, s) => color ? `\x1b[${code}m${s}\x1b[0m` : s
 const dim = s => c('2', s), bold = s => c('1', s), cyan = s => c('36', s), green = s => c('32', s), yellow = s => c('33', s), red = s => c('31', s), magenta = s => c('35', s)
@@ -26,17 +27,19 @@ if (info.present) {
   row('Presenter', cyan(info.present.presenter))
 }
 console.log(`  ${rule}`)
-console.log(`  ${dim('$')} ${info.command}`)
+console.log(`  ${dim('$')} ${info.shown}`)
 console.log(`  ${dim(`Waiting for ${info.url} — the preview opens when the server answers.`)}`)
 console.log()
 
+// The extension creates the file and deletes it once it stops waiting: 'r+' writes only while it is there.
+process.on('exit', code => { try { fs.writeFileSync(info.exitFile, String(code), { flag: 'r+' }) } catch { /* nobody is waiting */ } })
 process.on('SIGINT', () => { /* Ctrl+C reaches Slidev too; exit with its code below */ })
 // When the deck or theme path has brackets ("[01] course"), preload glob-fix.js into Slidev so components are found
 // (through NODE_OPTIONS, so it also reaches a command the user wrote). NODE_OPTIONS takes a quoted path where a
 // backslash escapes, so use forward slashes on Windows too.
 // vite-cache.js is always preloaded: it keeps the Vite caches of decks running at the same time apart.
-const env = { ...process.env, OWS_PORT: String(info.port) }
-const preload = ['vite-cache.js', ...(/[[\]]/.test(info.root + info.file + info.command) ? ['glob-fix.js'] : [])]
+const env = { ...process.env, ...info.env, OWS_PORT: String(info.port) }
+const preload = ['vite-cache.js', ...(/[[\]]/.test(info.root + info.file + info.shown) ? ['glob-fix.js'] : [])]
 env.NODE_OPTIONS = [env.NODE_OPTIONS, ...preload.map(f => `--require "${path.join(__dirname, 'plugin', 'server', f).replace(/\\/g, '/')}"`)].filter(Boolean).join(' ')
 const child = spawn(info.command, { cwd: info.root, shell: true, stdio: 'inherit', env })
 child.on('error', e => { console.error(`\n  ${red('✖')} Could not start Slidev: ${e.message}`); process.exit(1) })

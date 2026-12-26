@@ -363,8 +363,8 @@ sidebar: true      # 생략하면 켬
 3. 쓸 Slidev를 정합니다. 루트(또는 위쪽)의 `node_modules/@slidev/cli`가 있으면 그것, 없으면 전역 Slidev입니다. 전역은 `slidevPath` 설정 → `npm root -g` → PATH 순으로 찾아 설정에 기록하고, 없으면 터미널에서 `npm install -g`로 직접 설치하라고 알립니다(설치 확인을 누르면 다시 찾습니다).
 4. `port`부터 1씩 올리며 비어 있는 포트를 찾습니다. 같은 파일을 다시 띄울 때는 쓰던 포트를 이어받습니다. Slidev가 쓰는 Vite 캐시도 포트별 폴더(`@slidev/cli/node_modules/.vite/port-<포트>`)로 나눠, 동시에 띄운 덱끼리 캐시를 덮어쓰지 않게 합니다.
 5. 테마를 정합니다. 프런트매터의 테마 이름이 프로젝트에 없고 내장 목록에 있으면 캐시에서, 프런트매터에 테마가 없으면 `defaultThemePath` 또는 `defaultTheme`에서 가져와 `--theme`로 넘깁니다.
-6. 루트에서 `command`(`${slidev}`는 3번의 실행 파일, `${file}`은 상대 경로)에 `--port`, `--open`(브라우저 모드), `--remote <비밀번호>`(태블릿 발표), `--theme`(필요할 때), `extraArgs`를 붙여 터미널에서 실행합니다. 터미널에는 확장에 든 실행기(`node launch.js …`) 한 줄만 보내고, 실행기가 배너를 찍은 뒤 그 명령을 같은 터미널에서 돌립니다.
-7. 서버가 HTTP 응답을 줄 때까지(최대 5분) 경과 시간 알림을 보여 준 뒤 미리보기와 발표자 모드를 엽니다. 태블릿 발표는 미리보기 대신 청중용 · 발표자용 접속 주소와 QR 코드를 보여 주는 패널을 엽니다. 서버가 뜨기 전에 Slidev 명령이 끝나면(테마 설치 실패, 문법 오류 등) 기다리지 않고 종료 코드와 함께 바로 알립니다(터미널 셸 통합이 켜진 경우).
+6. 루트에서 `command`(`${slidev}`는 3번의 실행 파일, `${file}`은 상대 경로)에 `--port`, `--open`(브라우저 모드), `--remote <비밀번호>`(태블릿 발표), `--theme`(필요할 때), `extraArgs`를 붙여 터미널에서 실행합니다. 터미널에는 확장에 든 실행기(`launch.js`)를 부르는 한 줄만 보내고, 실행기가 배너를 찍은 뒤 그 명령을 같은 터미널에서 돌립니다.
+7. 서버가 HTTP 응답을 줄 때까지(최대 5분) 경과 시간 알림을 보여 준 뒤 미리보기와 발표자 모드를 엽니다. 태블릿 발표는 미리보기 대신 청중용 · 발표자용 접속 주소와 QR 코드를 보여 주는 패널을 엽니다. 서버가 뜨기 전에 Slidev 명령이 끝나면(테마 설치 실패, 문법 오류 등) 기다리지 않고 종료 코드와 함께 바로 알립니다.
 
 **Build with Slidev**는 1 ~ 3, 5번까지 같고, 그 뒤 확장에 든 빌더(`node plugin/server/build-html.js …`)를 루트에서 실행합니다. 빌더는 3번에서 정한 Slidev로 해시 라우팅(`#/2`)과 코드 분할 없이 빌드하면서 이미지 등 자원을 모두 data URI로 넣고, JS와 CSS를 `index.html` 안으로 옮긴 뒤 md 옆 `<이름>.html`로 복사합니다. 그 Slidev의 `@slidev/cli` 패키지 폴더는 환경 변수 `SLIDEV_CLI_PATH`로 넘기므로, 테마가 Slidev에 든 패키지(예: 코드 문법 파일)를 찾을 때 이 경로를 쓸 수 있습니다. PDF · PPTX · PNG · Markdown은 3번 뒤 `playwright-chromium`을 준비하고(프로젝트 → 전역 순으로 찾고, 없으면 직접 설치하라고 안내), 5번으로 정한 테마를 `--theme`로 넘겨 루트에서 `node <slidev.mjs> export …`를 실행합니다.
 
@@ -389,7 +389,7 @@ code --install-extension open-with-slidev-<버전>.vsix
 ```bash
 npm install                                   # 패키징 도구(@vscode/vsce) 설치
 node -e "require('./extension.js')"            # 문법 확인
-node --test test/                             # 불편한 점 보내기, 이전 등록 정리, HTML 빌드 시험 (가짜 서버와 임시 폴더만 씀. HTML 빌드는 전역 Slidev 필요)
+node --test test/                             # 불편한 점 보내기, 이전 등록 정리, HTML 빌드, 셸 문법이 든 파일 이름 시험 (가짜 서버와 임시 폴더만 씀. HTML 빌드는 전역 Slidev 필요)
 npx vsce package --no-dependencies            # .vsix 만들기
 ```
 
