@@ -37,9 +37,11 @@ process.on('SIGINT', () => { /* Ctrl+C reaches Slidev too; exit with its code be
 // When the deck or theme path has brackets ("[01] course"), preload glob-fix.js into Slidev so components are found
 // (through NODE_OPTIONS, so it also reaches a command the user wrote). NODE_OPTIONS takes a quoted path where a
 // backslash escapes, so use forward slashes on Windows too.
+// percent-fix.js does the same for a "%" in a path, which leaves the page blank otherwise.
 // vite-cache.js is always preloaded: it keeps the Vite caches of decks running at the same time apart.
 const env = { ...process.env, ...info.env, OWS_PORT: String(info.port) }
-const preload = ['vite-cache.js', ...(/[[\]]/.test(info.root + info.file + info.shown) ? ['glob-fix.js'] : [])]
+const paths = info.root + info.file + info.shown
+const preload = ['vite-cache.js', ...(/[[\]]/.test(paths) ? ['glob-fix.js'] : []), ...(paths.includes('%') ? ['percent-fix.js'] : [])]
 env.NODE_OPTIONS = [env.NODE_OPTIONS, ...preload.map(f => `--require "${path.join(__dirname, 'plugin', 'server', f).replace(/\\/g, '/')}"`)].filter(Boolean).join(' ')
 const child = spawn(info.command, { cwd: info.root, shell: true, stdio: 'inherit', env })
 child.on('error', e => { console.error(`\n  ${red('✖')} Could not start Slidev: ${e.message}`); process.exit(1) })

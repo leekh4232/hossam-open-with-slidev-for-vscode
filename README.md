@@ -384,12 +384,12 @@ code --install-extension open-with-slidev-<버전>.vsix
 
 빌드 도구 없이 순수 JavaScript로 되어 있습니다. 파일은 `package.json`(메뉴·설정 정의), `extension.js`(동작), `cli.js`(명령줄 빌드, `extension.js`의 함수를 불러 씁니다), `feedback.js`(불편한 점 보내기의 로그인과 이슈 등록)와 `feedback-panel.js`(그 화면), `mcp-cleanup.js`(0.17 이하가 Claude Code · Codex에 넣은 등록을 치움), `plugin/server/`(확장과 명령줄이 함께 쓰는 코드), `docs/`(소개 페이지, GitHub Pages로 게시)입니다. `hossam` 테마는 별도 저장소 [slidev-themes](https://github.com/leekh4232/slidev-themes)에 있습니다.
 
-`plugin/server/`에 든 파일은 `build-html.js`(HTML 한 파일 빌더, 다른 형식은 `slidev export`를 그대로 씁니다), `encrypt.js`(PDF 비밀번호), `vite-cache.js`(동시에 띄운 덱의 Vite 캐시를 나누는 보정), `glob-fix.js`(경로에 대괄호가 있을 때 Slidev가 컴포넌트를 찾게 하는 보정), `themes.json`(내장 테마 목록)입니다. 같은 코드의 사본이 [Hossam Open with Slidev for AI](https://github.com/leekh4232/hossam-open-with-slidev-for-ai) 저장소에도 있습니다.
+`plugin/server/`에 든 파일은 `build-html.js`(HTML 한 파일 빌더, 다른 형식은 `slidev export`를 그대로 씁니다), `encrypt.js`(PDF 비밀번호), `vite-cache.js`(동시에 띄운 덱의 Vite 캐시를 나누는 보정), `glob-fix.js`(경로에 대괄호가 있을 때 Slidev가 컴포넌트를 찾게 하는 보정), `percent-fix.js`(경로에 `%`가 있을 때 슬라이드가 열리게 하는 보정), `themes.json`(내장 테마 목록)입니다. 같은 코드의 사본이 [Hossam Open with Slidev for AI](https://github.com/leekh4232/hossam-open-with-slidev-for-ai) 저장소에도 있습니다.
 
 ```bash
 npm install                                   # 패키징 도구(@vscode/vsce) 설치
 node -e "require('./extension.js')"            # 문법 확인
-node --test test/                             # 불편한 점 보내기, 이전 등록 정리, HTML 빌드, 셸 문법이 든 파일 이름 시험 (가짜 서버와 임시 폴더만 씀. HTML 빌드는 전역 Slidev 필요)
+node --test test/                             # 불편한 점 보내기, 이전 등록 정리, HTML 빌드, 셸 문법이나 `%`가 든 파일 이름 시험 (가짜 서버와 임시 폴더만 씀. HTML 빌드는 전역 Slidev 필요)
 npx vsce package --no-dependencies            # .vsix 만들기
 ```
 

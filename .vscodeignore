@@ -12,5 +12,6 @@ docs/**
 test/**
 *.nb.md
 CLAUDE.md
+AGENTS.md
 .claude/**
 .impeccable/**

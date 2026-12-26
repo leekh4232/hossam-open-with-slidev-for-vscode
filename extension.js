@@ -235,10 +235,11 @@ const EXPORTS = {
   png: { name: 'PNG', out: f => f.replace(/\.md$/i, '-png'), dir: true },
   md: { name: 'Markdown', out: f => path.join(f.replace(/\.md$/i, '-md'), path.basename(f)) },
 }
-/** root 에서 node 에 넘길 `slidev export` 인자. 셸을 거치지 않아 이름에 든 $(…) · 백틱 · %PATH% 가 글자 그대로 남는다. 덱이나 테마 경로에 대괄호가 있으면 glob-fix.js 를 먼저 읽혀 컴포넌트를 찾게 한다. */
+/** root 에서 node 에 넘길 `slidev export` 인자. 셸을 거치지 않아 이름에 든 $(…) · 백틱 · %PATH% 가 글자 그대로 남는다. 덱이나 테마 경로에 대괄호가 있으면 glob-fix.js 를 먼저 읽혀 컴포넌트를 찾게 하고, % 가 있으면 percent-fix.js 를 먼저 읽혀 슬라이드 요청이 거절되지 않게 한다. */
 function exportArgs(pkg, root, file, format, outPath, themeArg) {
-  const fix = /[[\]]/.test(file + (themeArg || '')) ? ['-r', path.join(SHARED, 'glob-fix.js')] : []
-  return [...fix, slidevBin(pkg), 'export', path.relative(root, file), '--format', format, '--output', outPath, ...(themeArg ? ['--theme', themeArg] : [])]
+  const paths = file + (themeArg || '')
+  const fixes = [...(/[[\]]/.test(paths) ? ['glob-fix.js'] : []), ...(paths.includes('%') ? ['percent-fix.js'] : [])]
+  return [...fixes.flatMap(f => ['-r', path.join(SHARED, f)]), slidevBin(pkg), 'export', path.relative(root, file), '--format', format, '--output', outPath, ...(themeArg ? ['--theme', themeArg] : [])]
 }
 /** 같은 이름의 html 이 이미 있고 Slidev 로 만든 것이 아닌가 (덮어쓰기 전에 확인할 대상). */
 function foreignHtml(outFile) {
