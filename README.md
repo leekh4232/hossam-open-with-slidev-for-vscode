@@ -262,7 +262,7 @@ tar -xzf slidev-themes.tar.gz -C themes --strip-components=1 slidev-themes-main/
 
 ## 4. 슬라이드 작성
 
-1. 먼저 테마의 사용법을 읽습니다. 저장소 테마는 `https://slidev-themes.hossam.kr/<테마>.html`에 있고, 새로 만든 테마는 바탕으로 삼은 테마의 사용법을 봅니다.
+1. 먼저 테마의 사용법을 읽습니다. 저장소 테마는 `https://hossam.kr/slidev-themes/<테마>.html`에 있고, 새로 만든 테마는 바탕으로 삼은 테마의 사용법을 봅니다.
 2. 프로젝트 폴더에 `slides.md`를 만듭니다. 덱이 여럿이면 덱마다 파일 이름을 다르게 짓습니다.
 3. 쪽은 `---`로 나누고, 한 쪽에는 메시지 하나만 담습니다. 내용이 넘치면 글자를 줄이지 않고 쪽을 나눕니다.
 
@@ -297,7 +297,7 @@ layout: cover
 
 아래 이름을 md 프런트매터에 쓰거나(`theme: terminal`), 설정 `openWithSlidev.defaultTheme` 드롭다운에서 고르면 됩니다. 프로젝트에 해당 패키지가 이미 설치돼 있으면 그것을 쓰고, 없으면 처음 한 번 내려받아 캐시에 둔 뒤 `--theme` 절대 경로로 넘깁니다.
 
-- 폴더 테마: 프런트매터의 `theme`가 경로(`./`, `../`, `/`로 시작)면 내장 목록을 보지 않고 Slidev에 그대로 넘깁니다. 코딩 강의용 [hossam 테마](https://slidev-themes.hossam.kr/)는 [slidev-themes](https://github.com/leekh4232/slidev-themes) 저장소를 받은 뒤 `theme: ./slidev-themes/hossam`으로 씁니다. 사용법은 아래 [테마 매뉴얼](#테마-매뉴얼).
+- 폴더 테마: 프런트매터의 `theme`가 경로(`./`, `../`, `/`로 시작)면 내장 목록을 보지 않고 Slidev에 그대로 넘깁니다. 코딩 강의용 [hossam 테마](https://hossam.kr/slidev-themes/)는 [slidev-themes](https://github.com/leekh4232/slidev-themes) 저장소를 받은 뒤 `theme: ./slidev-themes/hossam`으로 씁니다. 사용법은 아래 [테마 매뉴얼](#테마-매뉴얼).
 - 공식: `default`, `seriph`, `apple-basic`, `bricks`, `shibainu`
 - 갤러리: `geist`, `light-icons`, `eloc`, `purplin`, `unicorn`, `zhozhoba`, `penguin`, `vuetiful`, `takahashi`, `academic`, `mokkapps`, `the-unnamed`, `dracula`, `frankfurt`, `hep`, `excali-slide`, `mint`, `neversink`, `nord`, `scholarly`, `field-manual`, `touying`, `tahta`
 - 추천: `terminal`, `bestony2026`, `zhibai`, `legible`
@@ -319,8 +319,8 @@ sidebar: true      # 생략하면 켬
 
 | 문서 | URL |
 |---|---|
-| Slidev Themes (테마 사이트) | https://slidev-themes.hossam.kr/ |
-| hossam 테마 (설정 · 사이드바 · 컴포넌트) | https://slidev-themes.hossam.kr/hossam.html |
+| Slidev Themes (테마 사이트) | https://hossam.kr/slidev-themes/ |
+| hossam 테마 (설정 · 사이드바 · 컴포넌트) | https://hossam.kr/slidev-themes/hossam.html |
 | 예제 덱 | [lecture-example.md](https://github.com/leekh4232/slidev-themes/blob/main/docs/examples/lecture-example.md) |
 
 ## 설정

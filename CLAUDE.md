@@ -16,7 +16,7 @@
 - `extension.js`의 프로젝트 · Slidev · 테마를 찾는 규칙은 그 저장소의 `plugin/server/slidev.js`에도 있습니다. 한쪽을 고치면 다른 쪽도 확인합니다.
 - 빌더에 넘기는 macOS의 한글 경로는 NFC로 바꾸지 않습니다. 디스크 이름이 NFD인 폴더에서 HTML 내보내기가 실패합니다.
 
-코딩 강의용 테마 `hossam`은 이 저장소에 없습니다. 별도 저장소 **slidev-themes**(`/Users/leekh/slidev-themes`, `git@github.com:leekh4232/slidev-themes.git`, 소개 페이지 https://slidev-themes.hossam.kr 는 그 저장소의 `docs/index.html`)에 있습니다. 확장은 이 테마를 내려받지 않습니다. 사용자는 저장소를 받아 프런트매터에 `theme: ./slidev-themes/hossam`처럼 경로로 적고, 확장은 경로로 적힌 테마를 그대로 Slidev에 넘깁니다. 내장 목록(`plugin/server/themes.json`)의 테마는 모두 npm에서 받습니다.
+코딩 강의용 테마 `hossam`은 이 저장소에 없습니다. 별도 저장소 **slidev-themes**(`/Users/leekh/slidev-themes`, `git@github.com:leekh4232/slidev-themes.git`, 소개 페이지 https://hossam.kr/slidev-themes/ 의 원본은 `leekh4232/hossam-main` 저장소의 `slidev-themes/`)에 있습니다. 확장은 이 테마를 내려받지 않습니다. 사용자는 저장소를 받아 프런트매터에 `theme: ./slidev-themes/hossam`처럼 경로로 적고, 확장은 경로로 적힌 테마를 그대로 Slidev에 넘깁니다. 내장 목록(`plugin/server/themes.json`)의 테마는 모두 npm에서 받습니다.
 
 응답과 문서는 한글로 씁니다. 코드, 커밋 메시지, 설정 이름은 원래 언어를 유지합니다.
 
@@ -48,7 +48,7 @@
 - **제거된 기능은 "제거됨"이라고 쓰지 않고 아예 언급하지 않습니다.** 문서에서 그 기능에 대한 문장, 표 행, 그림 설명을 지웁니다. 제거 기록은 CHANGELOG에만 남깁니다.
 - 기능 · 명령 · 메뉴 · 요구 버전이 바뀌면 `apps/hossam-open-with-slidev-for-vscode/llms.txt`의 요약과 html `<head>`의 JSON-LD(`description` · `softwareRequirements`)도 맞춥니다. 페이지를 더하거나 빼면 hossam-main의 `sitemap.xml`도 고칩니다.
 - 소개 페이지(`index.html`)는 **확장이 무슨 일을 하는지만** 짧게 씁니다. 설정 이름 · 기본값 · 내부 동작은 README에 둡니다. 비교 수치는 직접 실행해 확인한 값만 씁니다. AI로 쓰려면 AI 버전을 따로 설치해야 한다는 안내와 필요한 프로그램은 README · `apps/hossam-open-with-slidev-for-vscode/llms.txt`와 같게 둡니다. 공식 제품이 아니라는 안내도 빼지 않습니다.
-- **테마 매뉴얼 · 화면 캡처 · 예제 덱은 이 저장소에 두지 않습니다.** slidev-themes 저장소의 `docs/`(https://slidev-themes.hossam.kr)에 있습니다. 소개 페이지의 슬라이드 그림(`apps/hossam-open-with-slidev-for-vscode/img/`)은 이 저장소의 도구로 뽑은 실제 결과만 씁니다.
+- **테마 매뉴얼 · 화면 캡처 · 예제 덱은 이 저장소에 두지 않습니다.** 매뉴얼과 캡처는 hossam-main 저장소의 `slidev-themes/`(https://hossam.kr/slidev-themes/)에, 예제 덱은 slidev-themes 저장소의 `docs/examples/`에 있습니다. 소개 페이지의 슬라이드 그림(`apps/hossam-open-with-slidev-for-vscode/img/`)은 이 저장소의 도구로 뽑은 실제 결과만 씁니다.
 - 새 기능은 한 곳에만 적지 않습니다. `README.md`는 맨 위 소개 문단 · 할 수 있는 것 · 사용법 · 동작 순서 · 개발 절을, `apps/hossam-open-with-slidev-for-vscode/llms.txt`는 맨 위 요약(한글 · 영문)과 목록을, `apps/hossam-open-with-slidev-for-vscode/index.html`은 `<meta name="description">` · `og:description` · JSON-LD · 제품 소개와 설치를, `package.json`은 `description`을 모두 확인합니다.
 - AI 작업 지침 샘플은 `README.md` 「빈 폴더에서 시작하기」와 `apps/hossam-open-with-slidev-for-vscode/index.html`의 `#guide` 두 곳에 같은 글로 있습니다. 도구 이름은 AI 버전의 것이고, AI 버전이 없을 때는 `cli.js`로 대신하게 합니다. 한쪽을 고치면 다른 쪽도 똑같이 고칩니다.
 - 바꾼 뒤 예전 표현이 남았는지 검색합니다 (예: 제거한 설정 이름, 옛 주소).
