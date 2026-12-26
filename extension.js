@@ -65,17 +65,25 @@ function matchesPatterns(relPath, patterns) {
   return (patterns || []).some(g => globToRegExp(g).test(g.includes('/') ? p : base))
 }
 
+/** md 맨 앞 프런트매터의 내용 (없으면 빈 문자열). */
+function frontmatter(text) { return text.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '' }
 /** md 맨 앞 프런트매터에 theme 키가 있는가. */
-function frontmatterHasTheme(text) {
-  const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)
-  return Boolean(m && /^theme\s*:/m.test(m[1]))
-}
+function frontmatterHasTheme(text) { return /^theme\s*:/m.test(frontmatter(text)) }
 /** md 프런트매터의 theme 값 (없으면 null). */
 function frontmatterTheme(text) {
-  const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)
-  if (!m) return null
-  const t = m[1].match(/^theme\s*:\s*(.+?)\s*$/m)
+  const t = frontmatter(text).match(/^theme\s*:\s*(.+?)\s*$/m)
   return t ? t[1].replace(/^['"]|['"]$/g, '') : null
+}
+/** md 프런트매터에 Slidev 가 읽는 내보내기 시간 제한을 숫자로 적었는가. export: 바로 아래의 timeout 만 봄 (들여쓴 꼴과 { } 꼴) */
+function hasTimeout(text) {
+  const entry = frontmatter(text).split(/^(?=[^\s#])/m).find(e => /^(['"]?)export\1\s*:\s/.test(e))
+  if (!entry) return false
+  const value = entry.slice(entry.indexOf(':') + 1).replace(/(^|\s)#.*$/gm, '')
+  const flow = /^\s*\{/.test(value)
+  const indent = /^\s*\n( +)/.exec(value)?.[1]
+  if (!flow && !indent) return false
+  const own = flow ? value.replace('{', '').replace(/\{[^{}]*\}/g, '') : value   // 안쪽 { }는 다른 속성의 값
+  return new RegExp(`${flow ? '(?:^|,)\\s*' : `^${indent}`}(?:timeout\\s*:\\s|(['"])timeout\\1\\s*:)\\s*\\+?\\d[\\d.e]*\\s*(?:[,}]|$)`, 'm').test(own)
 }
 /** 경로처럼 보이는 테마 값인가 (./, ../, /, C:\, ~). */
 function isPathLike(v) { return /^(\.{1,2}[\\/]|[\\/]|[A-Za-z]:[\\/]|~)/.test(v) }
@@ -204,13 +212,14 @@ function resolveTheme(value, root) {
   return fs.existsSync(abs) ? themePath(abs) : v
 }
 
+/** 덱의 내용. 읽지 못하면 빈 문자열이고, 덱이 정한 값이 없는 것으로 본다. */
+function readDeck(file) { try { return fs.readFileSync(file, 'utf8') } catch { return '' } }
+
 /** 쓸 테마를 정한다 (확장과 명령줄 cli.js 공통). get(이름) 은 openWithSlidev.* 설정값.
  *  ① 프런트매터에 이름이 있고 프로젝트에 그 패키지가 없는데 내장 목록에 있으면 캐시에서 ② 프런트매터에 없으면 defaultThemePath > defaultTheme(내장).
  *  { fm: 프런트매터 theme, themeArg: --theme 로 넘길 값, entry: 캐시에 준비해 그 경로를 --theme 로 넘길 내장 테마, themeMissing: 프로젝트에도 내장 목록에도 없는 프런트매터 테마 이름 } */
 function themePlan(file, root, get) {
-  let text = ''
-  try { text = fs.readFileSync(file, 'utf8') } catch { /* 읽기 실패: 테마 처리 생략 */ }
-  const fm = frontmatterTheme(text)
+  const fm = frontmatterTheme(readDeck(file))
   let themeArg = '', entry = null
   let themeMissing = ''   // Slidev 가 npm 설치를 묻고, 패키지가 없으면 실패한다
   if (fm) {
@@ -237,14 +246,14 @@ const EXPORTS = {
 }
 /** 설정 extraArgs 의 --timeout. 내보내기에만 있는 옵션이라 미리보기 명령에서는 뺀다 (Slidev 가 "Unknown argument" 로 끝난다). */
 const TIMEOUT_ARG = /(^|\s)--timeout(?:=|\s+)(\d+)(?=\s|$)/
-/** 내보내기에서 기다릴 시간(ms). Slidev 의 기본값 30초는 느린 컴퓨터에서 모자란다. */
+/** 내보내기에서 기다릴 시간(ms). Slidev 의 기본값 30초는 느린 컴퓨터에서 모자란다. 명령의 값이 덱의 export.timeout 을 덮으므로, extraArgs 에 없고 덱에 있으면 넘기지 않는다. */
 const EXPORT_TIMEOUT = '120000'
 /** root 에서 node 에 넘길 `slidev export` 인자. 셸을 거치지 않아 이름에 든 $(…) · 백틱 · %PATH% 가 글자 그대로 남는다. 덱이나 테마 경로에 대괄호가 있으면 glob-fix.js 를 먼저 읽혀 컴포넌트를 찾게 하고, % 가 있으면 percent-fix.js 를 먼저 읽혀 슬라이드 요청이 거절되지 않게 한다. */
 function exportArgs(pkg, root, file, format, outPath, themeArg, extraArgs) {
   const paths = file + (themeArg || '')
-  const timeout = (extraArgs || '').match(TIMEOUT_ARG)?.[2] || EXPORT_TIMEOUT
+  const timeout = (extraArgs || '').match(TIMEOUT_ARG)?.[2] || (hasTimeout(readDeck(file)) ? '' : EXPORT_TIMEOUT)
   const fixes = ['export-timeout.js', ...(/[[\]]/.test(paths) ? ['glob-fix.js'] : []), ...(paths.includes('%') ? ['percent-fix.js'] : [])]
-  return [...fixes.flatMap(f => ['-r', path.join(SHARED, f)]), slidevBin(pkg), 'export', path.relative(root, file), '--format', format, '--output', outPath, '--timeout', timeout, ...(themeArg ? ['--theme', themeArg] : [])]
+  return [...fixes.flatMap(f => ['-r', path.join(SHARED, f)]), slidevBin(pkg), 'export', path.relative(root, file), '--format', format, '--output', outPath, ...(timeout ? ['--timeout', timeout] : []), ...(themeArg ? ['--theme', themeArg] : [])]
 }
 /** 같은 이름의 html 이 이미 있고 Slidev 로 만든 것이 아닌가 (덮어쓰기 전에 확인할 대상). */
 function foreignHtml(outFile) {
@@ -1006,4 +1015,4 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
 
 function deactivate() { for (const s of sessions.values()) s.terminal.dispose(); sessions.clear() }
 
-module.exports = { activate, deactivate, lanAddresses, presentUrls, validPassword, randomPassword, qrSvg, findSlidevRoot, globToRegExp, matchesPatterns, frontmatterHasTheme, frontmatterTheme, isPathLike, themeCandidates, catalogEntry, findLocalPackage, resolveTheme, findFreePort, waitForServer, cacheInit, cachedThemePath, runNpm, npmInstall, slidevPkgOk, slidevBin, localSlidevPkg, npmGlobalRoot, slidevPkgFromPath, detectGlobalSlidev, GLOBAL_PKGS, CATALOG, themePlan, EXPORTS, exportArgs, themePath, shellCommand, shellEnv, killTree, foreignHtml, foreignPngDir, PW_PKG, hasPlaywright, QPDF_PKG, qpdfDir, installQpdf }
+module.exports = { activate, deactivate, lanAddresses, presentUrls, validPassword, randomPassword, qrSvg, findSlidevRoot, globToRegExp, matchesPatterns, frontmatterHasTheme, frontmatterTheme, hasTimeout, isPathLike, themeCandidates, catalogEntry, findLocalPackage, resolveTheme, findFreePort, waitForServer, cacheInit, cachedThemePath, runNpm, npmInstall, slidevPkgOk, slidevBin, localSlidevPkg, npmGlobalRoot, slidevPkgFromPath, detectGlobalSlidev, GLOBAL_PKGS, CATALOG, themePlan, EXPORTS, exportArgs, themePath, shellCommand, shellEnv, killTree, foreignHtml, foreignPngDir, PW_PKG, hasPlaywright, QPDF_PKG, qpdfDir, installQpdf }

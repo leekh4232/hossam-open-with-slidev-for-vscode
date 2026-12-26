@@ -223,7 +223,7 @@
         "openWithSlidev.extraArgs": {
           "type": "string",
           "default": "",
-          "description": "명령 끝에 덧붙일 인자. 예: --remote (다른 기기에서 보기), --log info. --timeout <밀리초> 는 내보내기에서 슬라이드를 기다릴 시간으로 쓴다 (기본값 120000)"
+          "description": "명령 끝에 덧붙일 인자. 예: --remote (다른 기기에서 보기), --log info. --timeout <밀리초> 는 내보내기에서 슬라이드를 기다릴 시간으로 쓴다 (없으면 덱의 export.timeout, 그것도 없으면 120000)"
         },
         "openWithSlidev.onRerun": {
           "type": "string",

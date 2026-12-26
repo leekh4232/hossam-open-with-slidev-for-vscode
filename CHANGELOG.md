@@ -4,6 +4,11 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
+## [0.19.5] - 2026-12-26
+
+### 수정
+- 덱의 프런트매터에 적은 내보내기 시간 제한(`export:` 아래의 `timeout`)이 무시되고 늘 120초가 쓰이던 문제를 고쳤습니다. 이제 설정 `openWithSlidev.extraArgs`의 `--timeout`, 덱의 값, 120초 순서로 정합니다. 명령줄(`cli.js`)도 같습니다.
+
 ## [0.19.4] - 2026-12-26
 
 ### 수정

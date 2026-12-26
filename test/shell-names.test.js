@@ -43,6 +43,24 @@ test('내보내기는 이름을 인자 하나로 넘김', () => {
   }
 })
 
+test('export: 바로 아래에 숫자로 적은 timeout 만 덱의 제한으로 봄', () => {
+  const has = (front) => [front, front.replace(/\n/g, '\r\n')].map(f => ext.hasTimeout(`---\n${f}\n---\n`))
+  for (const front of ['export:\n  format: pdf\n  timeout: 60000', 'export: # 설명\n\n# 설명\n    timeout: 6e4 # 1분', 'export: { timeout: 60000 }', 'export: {\n  a: { b: 1 },\n  timeout: 60000, # 1분\n}', 'export: {"timeout":60000}', '"export":\n  "timeout": 0']) assert.deepStrictEqual(has(front), [true, true], front)
+  for (const front of ['title: x', 'export.timeout: 5000', 'timeout: 5000', 'monaco:\n  timeout: 5000', 'export:\n  format: pdf\nmonaco: { timeout: 5000 }', 'export:\n  a:\n    timeout: 5000', 'export: { a: { timeout: 5000 } }', 'export:\n  # timeout: 5000\n  format: pdf', 'export: { load-timeout: 5000 }', 'export:\n  timeout:', 'export:\n  timeout: \'5000\'', 'info: |\n  export:\n    timeout: 5000']) assert.deepStrictEqual(has(front), [false, false], front)
+})
+
+test('내보내기 제한은 extraArgs, 덱, 기본값 순서로 정함', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'export-timeout-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const file = path.join(root, 'a.md')
+  const limit = extra => { const list = ext.exportArgs('/pkg', root, file, 'pdf', 'o.pdf', '', extra); const i = list.indexOf('--timeout'); return i < 0 ? null : list[i + 1] }
+  fs.writeFileSync(file, '---\nexport:\n  timeout: 300000\n---\n')
+  assert.strictEqual(limit(''), null)   // 넘기지 않아야 Slidev 가 덱의 값을 쓴다
+  assert.strictEqual(limit('--timeout 5000'), '5000')
+  fs.writeFileSync(file, '---\nexport.timeout: 5000\n---\n')
+  assert.strictEqual(limit(''), '120000')
+})
+
 test('Windows 테마 경로만 / 로 바꿈', () => {
   assert.strictEqual(ext.themePath('C:\\Users\\a\\themes\\node_modules\\@slidev\\theme-seriph', 'win32'), 'C:/Users/a/themes/node_modules/@slidev/theme-seriph')
   assert.strictEqual(ext.themePath('/a\\b', 'darwin'), '/a\\b')
