@@ -4,6 +4,15 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
+## [0.20.0] - 2026-12-31
+
+### 제거
+- 별도 제품이던 AI 버전 안내와 AI 작업 지침 샘플을 README와 확장 설명에서 지웠습니다.
+- 0.17 이하가 Claude Code · Codex에 넣은 MCP 등록을 자동으로 치우던 기능을 지웠습니다. 0.17 이하에서 바로 올라와 등록이 남았으면 터미널에서 `claude mcp remove --scope user hossam-open-with-slidev`와 `codex mcp remove hossam-open-with-slidev`로 직접 지웁니다(0.15 이하에서 등록했으면 이름이 `open-with-slidev`).
+
+### 변경
+- VS Code를 켤 때마다 확장이 함께 켜지지 않습니다. 마크다운 파일을 열거나 명령 · 링크를 실행할 때 켜집니다.
+
 ## [0.19.6] - 2026-12-26
 
 ### 수정

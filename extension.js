@@ -16,7 +16,6 @@ const os = require('os')
 const crypto = require('crypto')
 const { exec, spawn } = require('child_process')
 const { registerFeedback } = require('./feedback-panel.js')
-const { removeOldMcp } = require('./mcp-cleanup.js')
 
 // 내장 테마 카탈로그 (plugin/server/themes.json): 공식 갤러리 + 추천. 이름만으로 쓸 수 있고, 처음 쓸 때 캐시 폴더에 npm 으로 내려받는다.
 const SHARED = path.join(__dirname, 'plugin', 'server')   // 별도 저장소 hossam-open-with-slidev-for-ai 에도 사본이 있는 코드
@@ -1055,16 +1054,6 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
       if (s && !open.has(file)) { s.terminal.dispose(); sessions.delete(file) }
     }
   }))
-
-  // 0.17 까지 Claude Code 와 Codex 에 넣던 연결을 치우고, 실제로 지웠을 때만 한 번 알린다
-  const claudeExt = vscode.extensions.getExtension('anthropic.claude-code')
-  const claudeBin = claudeExt && path.join(claudeExt.extensionPath, 'resources', 'native-binary', process.platform === 'win32' ? 'claude.exe' : 'claude')
-  removeOldMcp(context.globalStorageUri.fsPath, claudeBin).then(async removed => {
-    if (!removed || context.globalState.get('aiMovedNotified')) return
-    context.globalState.update('aiMovedNotified', true)
-    const pick = await vscode.window.showInformationMessage('Hossam Open with Slidev: AI 기능을 별도 제품 Hossam Open with Slidev for AI 로 옮겨, Claude Code · Codex 에 등록했던 이 확장의 연결을 지웠습니다. AI 로 슬라이드를 만들려면 AI 버전을 따로 설치하세요.', 'AI 버전 소개 보기')
-    if (pick) vscode.env.openExternal(vscode.Uri.parse('https://hossam.kr/apps/hossam-open-with-slidev-for-ai/'))
-  }).catch(e => out.appendLine(`[Hossam Open with Slidev] 이전 AI 연결을 정리하지 못했습니다. 다음에 켤 때 다시 합니다: ${e.message}`))
 }
 
 function deactivate() { for (const s of sessions.values()) s.terminal.dispose(); sessions.clear() }

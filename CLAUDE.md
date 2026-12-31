@@ -6,13 +6,12 @@
 |:--|:--|
 | `extension.js` · `launch.js` | 확장의 동작, 터미널 실행기 |
 | `cli.js` | 명령줄 빌드 |
-| `mcp-cleanup.js` | 0.17 이하가 Claude Code · Codex에 넣은 MCP 등록을 치움. 없앨 때는 `package.json`의 `onStartupFinished`와 `feedback.js`의 `withLock` 내보내기도 함께 지움 |
 | `feedback.js` · `feedback-panel.js` | 불편한 점 보내기 |
 | `plugin/server/` | 확장과 `cli.js`가 함께 쓰는 코드. HTML 빌더 `build-html.js`, PDF 비밀번호 `encrypt.js`, Slidev 보정 `glob-fix.js` · `percent-fix.js` · `hash-fix.js` · `export-timeout.js` · `vite-cache.js`, 여러 프로세스가 자원을 나누는 기록 `claims.js`, 테마 목록 `themes.json` |
 
-이 확장에는 AI 연결(MCP) 기능을 넣지 않습니다. AI로 쓰려면 사용자가 AI 버전을 따로 설치합니다(2026-12-24 주인 결정). AI 버전은 별도 저장소 **hossam-open-with-slidev-for-ai**(https://github.com/leekh4232/hossam-open-with-slidev-for-ai)에 있습니다.
+이 확장에는 AI 연결(MCP) 기능도, AI 버전 안내도 넣지 않습니다(2026-12-31 주인 결정). README · 소개 페이지 · `package.json`에도 적지 않습니다.
 
-- **`plugin/server/`의 사본이 그 저장소의 `plugin/server/`에도 있습니다. 한쪽을 고치면 다른 쪽도 확인합니다.** MCP 서버 파일(`mcp-core.js` · `decks.js` · `slidev.js` 등)은 그 저장소에만 있습니다. 주석에 나오는 `export.js` · `slidev.js`도 그 저장소의 파일입니다.
+- **`plugin/server/`의 사본이 비공개 저장소 hossam-open-with-slidev-for-ai의 `plugin/server/`에도 있습니다. 한쪽을 고치면 다른 쪽도 확인합니다.** MCP 서버 파일(`mcp-core.js` · `decks.js` · `slidev.js` 등)은 그 저장소에만 있습니다. 주석에 나오는 `export.js` · `slidev.js`도 그 저장소의 파일입니다.
 - `extension.js`의 프로젝트 · Slidev · 테마를 찾는 규칙은 그 저장소의 `plugin/server/slidev.js`에도 있습니다. 한쪽을 고치면 다른 쪽도 확인합니다.
 - 빌더에 넘기는 macOS의 한글 경로는 NFC로 바꾸지 않습니다. 디스크 이름이 NFD인 폴더에서 HTML 내보내기가 실패합니다.
 
@@ -47,10 +46,9 @@
 
 - **제거된 기능은 "제거됨"이라고 쓰지 않고 아예 언급하지 않습니다.** 문서에서 그 기능에 대한 문장, 표 행, 그림 설명을 지웁니다. 제거 기록은 CHANGELOG에만 남깁니다.
 - 기능 · 명령 · 메뉴 · 요구 버전이 바뀌면 `apps/hossam-open-with-slidev-for-vscode/llms.txt`의 요약과 html `<head>`의 JSON-LD(`description` · `softwareRequirements`)도 맞춥니다. 페이지를 더하거나 빼면 hossam-main의 `sitemap.xml`도 고칩니다.
-- 소개 페이지(`index.html`)는 **확장이 무슨 일을 하는지만** 짧게 씁니다. 설정 이름 · 기본값 · 내부 동작은 README에 둡니다. 비교 수치는 직접 실행해 확인한 값만 씁니다. AI로 쓰려면 AI 버전을 따로 설치해야 한다는 안내와 필요한 프로그램은 README · `apps/hossam-open-with-slidev-for-vscode/llms.txt`와 같게 둡니다. 공식 제품이 아니라는 안내도 빼지 않습니다.
+- 소개 페이지(`index.html`)는 **확장이 무슨 일을 하는지만** 짧게 씁니다. 설정 이름 · 기본값 · 내부 동작은 README에 둡니다. 비교 수치는 직접 실행해 확인한 값만 씁니다. 필요한 프로그램은 README · `apps/hossam-open-with-slidev-for-vscode/llms.txt`와 같게 둡니다. 공식 제품이 아니라는 안내도 빼지 않습니다.
 - **테마 매뉴얼 · 화면 캡처 · 예제 덱은 이 저장소에 두지 않습니다.** 매뉴얼과 캡처는 hossam-main 저장소의 `slidev-themes/`(https://hossam.kr/slidev-themes/)에, 예제 덱은 slidev-themes 저장소의 `docs/examples/`에 있습니다. 소개 페이지의 슬라이드 그림(`apps/hossam-open-with-slidev-for-vscode/img/`)은 이 저장소의 도구로 뽑은 실제 결과만 씁니다.
 - 새 기능은 한 곳에만 적지 않습니다. `README.md`는 맨 위 소개 문단 · 할 수 있는 것 · 사용법 · 동작 순서 · 개발 절을, `apps/hossam-open-with-slidev-for-vscode/llms.txt`는 맨 위 요약(한글 · 영문)과 목록을, `apps/hossam-open-with-slidev-for-vscode/index.html`은 `<meta name="description">` · `og:description` · JSON-LD · 제품 소개와 설치를, `package.json`은 `description`을 모두 확인합니다.
-- AI 작업 지침 샘플은 `README.md` 「빈 폴더에서 시작하기」와 `apps/hossam-open-with-slidev-for-vscode/index.html`의 `#guide` 두 곳에 같은 글로 있습니다. 도구 이름은 AI 버전의 것이고, AI 버전이 없을 때는 `cli.js`로 대신하게 합니다. 한쪽을 고치면 다른 쪽도 똑같이 고칩니다.
 - 바꾼 뒤 예전 표현이 남았는지 검색합니다 (예: 제거한 설정 이름, 옛 주소).
 - `docs/**`, `*.html`, `CLAUDE.md`, `.claude/`는 `.vscodeignore`로 VSIX에서 빠집니다.
 
